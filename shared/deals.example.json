@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-18T10:00:00Z",
+  "home": "ORD",
+  "tz": "America/Chicago",
+  "quiet_start": "23:00",
+  "quiet_end": "07:00",
+  "budget_used_this_month": 42,
+  "firmware": {"version": 3, "url": "https://example.github.io/fdb-x7k2/firmware-3.bin"},
+  "deals": [
+    {
+      "kind": "favorite",
+      "dest_iata": "LIS",
+      "dest_city": "Lisbon",
+      "price_total": 824,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 1280,
+      "typical_high": 1560,
+      "below_typical_abs": 456,
+      "below_typical_pct": 36,
+      "outbound": "2027-03-04",
+      "return": "2027-03-11",
+      "airlines": ["TAP Air Portugal"],
+      "stops": 0,
+      "booking_url": "https://www.google.com/travel/flights?q=Flights%20to%20LIS%20from%20ORD",
+      "fetched_at": "2026-12-18T09:58:12Z"
+    },
+    {
+      "kind": "surprise",
+      "dest_iata": "KEF",
+      "dest_city": "Reykjavík",
+      "price_total": 578,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 900,
+      "typical_high": 1180,
+      "below_typical_abs": 322,
+      "below_typical_pct": 36,
+      "outbound": "2027-04-02",
+      "return": "2027-04-09",
+      "airlines": ["Icelandair"],
+      "stops": 0,
+      "booking_url": "https://www.google.com/travel/flights?q=Flights%20to%20KEF%20from%20ORD",
+      "fetched_at": "2026-12-18T09:59:40Z"
+    }
+  ]
+}
