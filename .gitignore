@@ -6,3 +6,5 @@ __pycache__/
 cloud/spike/out/
 .superpowers/
 site/
+cloud/fdb.egg-info/
+cloud/config.local.toml
