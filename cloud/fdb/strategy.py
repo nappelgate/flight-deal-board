@@ -20,6 +20,7 @@ REGIONS: list[str | None] = [
     "/m/05nrg",      # Oceania
 ]
 EXPLORE_MONTHS_AHEAD = 5   # SerpApi: month must be within the next 6 months (incl. this one)
+MAX_DAYS_AHEAD = 330       # airlines sell about 11 months out; seen live: 340 days -> no results
 SURPRISE_POOL = 6          # choose surprises among this many cheapest Explore results
 
 
@@ -41,9 +42,13 @@ def favorite_dates(index: int, today: date, window_months: int, trip_days: int,
                    days_per_cycle: int) -> tuple[date, date]:
     """Month rotation: each favorite visits every month of the window over successive checks."""
     offset = 1 + (today.toordinal() // max(1, days_per_cycle) + 5 * index) % window_months
-    tenth = _add_months(today, offset).replace(day=10)
-    outbound = tenth + timedelta(days=(1 - tenth.weekday()) % 7)  # first Tuesday on/after the 10th
-    return outbound, outbound + timedelta(days=trip_days)
+    while True:
+        tenth = _add_months(today, offset).replace(day=10)
+        outbound = tenth + timedelta(days=(1 - tenth.weekday()) % 7)  # first Tuesday on/after the 10th
+        ret = outbound + timedelta(days=trip_days)
+        if offset == 1 or (ret - today).days <= MAX_DAYS_AHEAD:
+            return outbound, ret
+        offset -= 1  # past airline schedules: use the latest month that's on sale
 
 
 def favorite_candidates(favorites_today: list[str], all_favorites: list[str], today: date, *,

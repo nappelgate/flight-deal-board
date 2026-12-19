@@ -28,7 +28,8 @@ def test_favorite_dates_visit_every_month_of_window():
     # each visit is 2 days later, so the month offset shifts; all 12 offsets must appear
     offsets = {months_ahead(TODAY + timedelta(days=2 * k), favorite_dates(3, TODAY + timedelta(days=2 * k), 12, 7, 2)[0])
                for k in range(12)}
-    assert offsets == set(range(1, 13))
+    # month 12 is always past the 330-day airline schedule limit, so it folds into 10/11
+    assert set(range(1, 11)) <= offsets <= set(range(1, 12))
 
 
 def test_favorite_dates_respect_short_window():
@@ -89,3 +90,12 @@ def test_pick_surprises_deterministic_per_day_but_varies():
 def test_pick_surprises_skips_past_dates_and_handles_empty():
     assert pick_surprises({"destinations": []}, 2, set(), TODAY) == []
     assert pick_surprises(load("explore_na.json"), 2, set(), date(2027, 6, 1)) == []
+
+
+def test_favorite_trips_stay_within_airline_schedules():
+    # seen live: a trip 340 days out returned no results; airlines sell about 330 days ahead
+    for k in range(60):
+        day = TODAY + timedelta(days=k)
+        for i in range(6):
+            out, ret = favorite_dates(i, day, 12, 7, 2)
+            assert out > day and (ret - day).days <= 330

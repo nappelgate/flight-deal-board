@@ -85,3 +85,11 @@ def test_other_api_error_in_200_raises():
     responses.get(ENDPOINT, json={"error": "Invalid API key."})
     with pytest.raises(SerpApiError):
         SerpApi("k", Budget("2026-12", 0)).flights("SNA", "HND", date(2027, 5, 6), date(2027, 5, 13), adults=2)
+
+
+@responses.activate
+def test_no_flights_found_is_not_an_error():
+    # seen live: PDX 340 days ahead, past airline schedules
+    responses.get(ENDPOINT, json={"error": "Google Flights hasn't returned any results for this query."})
+    raw = SerpApi("k", Budget("2026-12", 0)).flights("SNA,LAX", "PDX", date(2027, 11, 16), date(2027, 11, 23), adults=2)
+    assert raw.get("best_flights", []) == []

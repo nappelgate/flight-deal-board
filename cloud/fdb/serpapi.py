@@ -9,6 +9,8 @@ from fdb.budget import Budget
 
 ENDPOINT = "https://serpapi.com/search.json"
 TIMEOUT_S = 30
+# HTTP-200 "errors" that just mean nothing was found (seen in the spike and the first live run).
+_NO_RESULTS = ("Empty results", "hasn't returned any results")
 _COMMON = {"hl": "en", "gl": "us", "currency": "USD", "travel_class": 1}
 
 
@@ -43,7 +45,7 @@ class SerpApi:
         except ValueError:
             raise SerpApiError(f"{params.get('engine')}: response is not JSON") from None
         err = data.get("error")
-        if err and not str(err).startswith("Empty results"):
+        if err and not any(m in str(err) for m in _NO_RESULTS):
             raise SerpApiError(f"{params.get('engine')}: {err}")
         return data
 
