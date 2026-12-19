@@ -1,0 +1,125 @@
+{
+  "search_metadata": {
+    "status": "Success",
+    "google_flights_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTAzLTA0agcIARIDU05BagcIARIDTEFYcgcIARIDT0dHGicSCjIwMjctMDMtMTFqBwgBEgNPR0dyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ"
+  },
+  "search_parameters": {
+    "engine": "google_flights",
+    "hl": "en",
+    "gl": "us",
+    "type": "1",
+    "departure_id": "SNA,LAX",
+    "arrival_id": "OGG",
+    "outbound_date": "2027-03-04",
+    "return_date": "2027-03-11",
+    "travel_class": 1,
+    "adults": 2,
+    "currency": "USD"
+  },
+  "best_flights": [
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-03-04 08:35"
+          },
+          "arrival_airport": {
+            "name": "Kahului Airport",
+            "id": "OGG",
+            "time": "2027-03-04 12:31"
+          },
+          "airline": "Alaska",
+          "flight_number": "AS 933"
+        }
+      ],
+      "price": 773,
+      "type": "Round trip"
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-03-04 09:00"
+          },
+          "arrival_airport": {
+            "name": "Kahului Airport",
+            "id": "OGG",
+            "time": "2027-03-04 13:05"
+          },
+          "airline": "United",
+          "flight_number": "UA 417"
+        }
+      ],
+      "price": 773,
+      "type": "Round trip"
+    }
+  ],
+  "other_flights": [
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-03-04 13:30"
+          },
+          "arrival_airport": {
+            "name": "Kahului Airport",
+            "id": "OGG",
+            "time": "2027-03-04 17:33"
+          },
+          "airline": "United",
+          "flight_number": "UA 1219"
+        }
+      ],
+      "price": 773,
+      "type": "Round trip"
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-03-04 18:25"
+          },
+          "arrival_airport": {
+            "name": "Kahului Airport",
+            "id": "OGG",
+            "time": "2027-03-04 22:15"
+          },
+          "airline": "American",
+          "flight_number": "AA 205"
+        }
+      ],
+      "price": 773,
+      "type": "Round trip"
+    }
+  ],
+  "price_insights": {
+    "lowest_price": 773,
+    "price_level": "typical",
+    "typical_price_range": [
+      530,
+      1200
+    ]
+  },
+  "airports": [
+    {
+      "arrival": [
+        {
+          "airport": {
+            "id": "OGG",
+            "name": "Kahului Airport"
+          },
+          "city": "Kahului",
+          "country": "United States"
+        }
+      ]
+    }
+  ]
+}

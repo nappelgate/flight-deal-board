@@ -1,0 +1,167 @@
+{
+  "search_metadata": {
+    "status": "Success",
+    "google_flights_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA1LTA2agcIARIDU05BagcIARIDTEFYcgcIARIDSE5EGicSCjIwMjctMDUtMTNqBwgBEgNITkRyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ"
+  },
+  "search_parameters": {
+    "engine": "google_flights",
+    "hl": "en",
+    "gl": "us",
+    "type": "1",
+    "departure_id": "SNA,LAX",
+    "arrival_id": "HND",
+    "outbound_date": "2027-05-06",
+    "return_date": "2027-05-13",
+    "travel_class": 1,
+    "adults": 2,
+    "currency": "USD"
+  },
+  "best_flights": [
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-05-06 00:50"
+          },
+          "arrival_airport": {
+            "name": "Haneda Airport",
+            "id": "HND",
+            "time": "2027-05-07 04:45"
+          },
+          "airline": "American",
+          "flight_number": "AA 169"
+        }
+      ],
+      "price": 2351,
+      "type": "Round trip"
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-05-06 10:40"
+          },
+          "arrival_airport": {
+            "name": "Haneda Airport",
+            "id": "HND",
+            "time": "2027-05-07 14:00"
+          },
+          "airline": "Delta",
+          "flight_number": "DL 7"
+        }
+      ],
+      "price": 2456,
+      "type": "Round trip"
+    }
+  ],
+  "other_flights": [
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-05-06 23:30"
+          },
+          "arrival_airport": {
+            "name": "Ninoy Aquino International Airport",
+            "id": "MNL",
+            "time": "2027-05-08 05:30"
+          },
+          "airline": "Philippine Airlines",
+          "flight_number": "PR 103"
+        },
+        {
+          "departure_airport": {
+            "name": "Ninoy Aquino International Airport",
+            "id": "MNL",
+            "time": "2027-05-08 19:00"
+          },
+          "arrival_airport": {
+            "name": "Haneda Airport",
+            "id": "HND",
+            "time": "2027-05-09 00:45"
+          },
+          "airline": "Philippine Airlines",
+          "flight_number": "PR 424"
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 810,
+          "name": "Ninoy Aquino International Airport",
+          "id": "MNL"
+        }
+      ],
+      "price": 1690,
+      "type": "Round trip"
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-05-06 00:25"
+          },
+          "arrival_airport": {
+            "name": "Hong Kong International Airport",
+            "id": "HKG",
+            "time": "2027-05-07 06:45"
+          },
+          "airline": "Cathay Pacific",
+          "flight_number": "CX 881"
+        },
+        {
+          "departure_airport": {
+            "name": "Hong Kong International Airport",
+            "id": "HKG",
+            "time": "2027-05-07 08:40"
+          },
+          "arrival_airport": {
+            "name": "Haneda Airport",
+            "id": "HND",
+            "time": "2027-05-07 13:55"
+          },
+          "airline": "Cathay Pacific",
+          "flight_number": "CX 548"
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 115,
+          "name": "Hong Kong International Airport",
+          "id": "HKG"
+        }
+      ],
+      "price": 2356,
+      "type": "Round trip"
+    }
+  ],
+  "price_insights": {
+    "lowest_price": 1690,
+    "price_level": "low",
+    "typical_price_range": [
+      2050,
+      3000
+    ]
+  },
+  "airports": [
+    {
+      "arrival": [
+        {
+          "airport": {
+            "id": "HND",
+            "name": "Haneda Airport"
+          },
+          "city": "Tokyo",
+          "country": "Japan"
+        }
+      ]
+    }
+  ]
+}

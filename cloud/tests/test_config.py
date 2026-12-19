@@ -28,3 +28,22 @@ def test_load_config_rejects_bad_home():
 def test_load_config_requires_tz():
     with pytest.raises(ValueError):
         load_config('home="ORD"\nfavorites=[]')
+
+
+def test_load_config_accepts_two_home_airports():
+    assert load_config('home="SNA,LAX"\nfavorites=["OGG"]\ntz="America/Los_Angeles"').home == "SNA,LAX"
+
+
+def test_load_config_rejects_four_home_airports():
+    with pytest.raises(ValueError):
+        load_config('home="SNA,LAX,LGB,ONT"\nfavorites=[]\ntz="UTC"')
+
+
+def test_load_config_rejects_bad_code_in_home_list():
+    with pytest.raises(ValueError):
+        load_config('home="SNA,la"\nfavorites=[]\ntz="UTC"')
+
+
+def test_example_config_loads():
+    from pathlib import Path
+    load_config((Path(__file__).resolve().parents[1] / "config.example.toml").read_text(encoding="utf-8"))

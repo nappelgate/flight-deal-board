@@ -11,7 +11,7 @@ _HHMM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 @dataclass(frozen=True)
 class Config:
-    home: str
+    home: str  # 1-3 IATA codes, comma-separated (SerpApi accepts the list as-is)
     tz: str
     favorites: list[str] = field(default_factory=list)
     surprise_count: int = 2
@@ -27,8 +27,9 @@ def load_config(text: str) -> Config:
     if "tz" not in raw:
         raise ValueError("config: tz is required")
     cfg = Config(**raw)
-    if not _IATA.match(cfg.home):
-        raise ValueError(f"config: home must be a 3-letter IATA code, got {cfg.home!r}")
+    homes = cfg.home.split(",")
+    if not 1 <= len(homes) <= 3 or not all(_IATA.match(h) for h in homes):
+        raise ValueError(f"config: home must be 1-3 IATA codes like 'SNA,LAX', got {cfg.home!r}")
     if len(cfg.favorites) > 6:
         raise ValueError("config: at most 6 favorites")
     for f in cfg.favorites:

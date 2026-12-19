@@ -1,0 +1,353 @@
+{
+  "search_parameters": {
+    "engine": "google_travel_explore",
+    "hl": "en",
+    "gl": "us",
+    "departure_id": "SNA,LAX",
+    "month": "4",
+    "travel_duration": 2,
+    "travel_class": 1,
+    "adults": 2,
+    "currency": "USD"
+  },
+  "destinations": [
+    {
+      "name": "Las Vegas",
+      "country": "United States",
+      "destination_airport": {
+        "code": "LAS"
+      },
+      "start_date": "2027-04-22",
+      "end_date": "2027-04-28",
+      "flight_price": 180,
+      "number_of_stops": 0,
+      "airline": "Frontier"
+    },
+    {
+      "name": "San Francisco",
+      "country": "United States",
+      "destination_airport": {
+        "code": "SFO"
+      },
+      "start_date": "2027-04-29",
+      "end_date": "2027-05-05",
+      "flight_price": 118,
+      "number_of_stops": 0,
+      "airline": "Frontier"
+    },
+    {
+      "name": "Seattle",
+      "country": "United States",
+      "destination_airport": {
+        "code": "SEA"
+      },
+      "start_date": "2027-04-17",
+      "end_date": "2027-04-24",
+      "flight_price": 214,
+      "number_of_stops": 0,
+      "airline": "Frontier"
+    },
+    {
+      "name": "New York",
+      "country": "United States",
+      "destination_airport": {
+        "code": "EWR"
+      },
+      "start_date": "2027-04-08",
+      "end_date": "2027-04-14",
+      "flight_price": 614,
+      "number_of_stops": 0,
+      "airline": "United"
+    },
+    {
+      "name": "Chicago",
+      "country": "United States",
+      "destination_airport": {
+        "code": "ORD"
+      },
+      "start_date": "2027-04-08",
+      "end_date": "2027-04-14",
+      "flight_price": 582,
+      "number_of_stops": 0,
+      "airline": "Frontier"
+    },
+    {
+      "name": "Boston",
+      "country": "United States",
+      "destination_airport": {
+        "code": "BOS"
+      },
+      "start_date": "2027-04-05",
+      "end_date": "2027-04-13",
+      "flight_price": 504,
+      "number_of_stops": 1,
+      "airline": "American and Alaska"
+    },
+    {
+      "name": "Denver",
+      "country": "United States",
+      "destination_airport": {
+        "code": "DEN"
+      },
+      "start_date": "2027-04-15",
+      "end_date": "2027-04-21",
+      "flight_price": 344,
+      "number_of_stops": 0,
+      "airline": "Southwest"
+    },
+    {
+      "name": "Washington, D.C.",
+      "country": "United States",
+      "destination_airport": {
+        "code": "BWI"
+      },
+      "start_date": "2027-04-08",
+      "end_date": "2027-04-14",
+      "flight_price": 664,
+      "number_of_stops": 0,
+      "airline": "Southwest"
+    },
+    {
+      "name": "New Orleans",
+      "country": "United States",
+      "destination_airport": {
+        "code": "MSY"
+      },
+      "start_date": "2027-04-15",
+      "end_date": "2027-04-21",
+      "flight_price": 516,
+      "number_of_stops": 0,
+      "airline": "Breeze"
+    },
+    {
+      "name": "Miami",
+      "country": "United States",
+      "destination_airport": {
+        "code": "MIA"
+      },
+      "start_date": "2027-04-15",
+      "end_date": "2027-04-21",
+      "flight_price": 494,
+      "number_of_stops": 0,
+      "airline": "Delta"
+    },
+    {
+      "name": "Toronto",
+      "country": "Canada",
+      "destination_airport": {
+        "code": "YYZ"
+      },
+      "start_date": "2027-04-01",
+      "end_date": "2027-04-07",
+      "flight_price": 918,
+      "number_of_stops": 0,
+      "airline": "Air Canada and Porter Airlines"
+    },
+    {
+      "name": "Portland",
+      "country": "United States",
+      "destination_airport": {
+        "code": "PDX"
+      },
+      "start_date": "2027-04-29",
+      "end_date": "2027-05-05",
+      "flight_price": 336,
+      "number_of_stops": 0,
+      "airline": "Frontier"
+    },
+    {
+      "name": "Orlando",
+      "country": "United States",
+      "destination_airport": {
+        "code": "MCO"
+      },
+      "start_date": "2027-04-24",
+      "end_date": "2027-05-01",
+      "flight_price": 616,
+      "number_of_stops": 0,
+      "airline": "Frontier"
+    },
+    {
+      "name": "Atlanta",
+      "country": "United States",
+      "destination_airport": {
+        "code": "ATL"
+      },
+      "start_date": "2027-04-22",
+      "end_date": "2027-04-28",
+      "flight_price": 529,
+      "number_of_stops": 1,
+      "airline": "Frontier"
+    },
+    {
+      "name": "Philadelphia",
+      "country": "United States",
+      "destination_airport": {
+        "code": "PHL"
+      },
+      "start_date": "2027-04-29",
+      "end_date": "2027-05-05",
+      "flight_price": 797,
+      "number_of_stops": 1,
+      "airline": "Delta"
+    },
+    {
+      "name": "Austin",
+      "country": "United States",
+      "destination_airport": {
+        "code": "AUS"
+      },
+      "start_date": "2027-04-26",
+      "end_date": "2027-05-03",
+      "flight_price": 496,
+      "number_of_stops": 1,
+      "airline": "Frontier"
+    },
+    {
+      "name": "Montreal",
+      "country": "Canada",
+      "start_date": "2027-04-05",
+      "end_date": "2027-04-13"
+    },
+    {
+      "name": "Nashville",
+      "country": "United States",
+      "destination_airport": {
+        "code": "BNA"
+      },
+      "start_date": "2027-04-08",
+      "end_date": "2027-04-14",
+      "flight_price": 741,
+      "number_of_stops": 1,
+      "airline": "JetBlue"
+    },
+    {
+      "name": "Houston",
+      "country": "United States",
+      "destination_airport": {
+        "code": "IAH"
+      },
+      "start_date": "2027-04-04",
+      "end_date": "2027-04-10",
+      "flight_price": 508,
+      "number_of_stops": 1,
+      "airline": "Frontier"
+    },
+    {
+      "name": "Charleston",
+      "country": "United States",
+      "destination_airport": {
+        "code": "CHS"
+      },
+      "start_date": "2027-04-30",
+      "end_date": "2027-05-08",
+      "flight_price": 696,
+      "number_of_stops": 1,
+      "airline": "Breeze"
+    },
+    {
+      "name": "Dallas",
+      "country": "United States",
+      "destination_airport": {
+        "code": "DFW"
+      },
+      "start_date": "2027-04-08",
+      "end_date": "2027-04-16",
+      "flight_price": 404,
+      "number_of_stops": 0,
+      "airline": "Frontier"
+    },
+    {
+      "name": "San Antonio",
+      "country": "United States",
+      "destination_airport": {
+        "code": "SAT"
+      },
+      "start_date": "2027-04-22",
+      "end_date": "2027-04-28",
+      "flight_price": 770,
+      "number_of_stops": 1,
+      "airline": "Southwest"
+    },
+    {
+      "name": "Phoenix",
+      "country": "United States",
+      "destination_airport": {
+        "code": "PHX"
+      },
+      "start_date": "2027-04-01",
+      "end_date": "2027-04-07",
+      "flight_price": 304,
+      "number_of_stops": 1,
+      "airline": "Frontier and United"
+    },
+    {
+      "name": "Québec City",
+      "country": "Canada",
+      "start_date": "2027-04-05",
+      "end_date": "2027-04-13"
+    },
+    {
+      "name": "Tampa",
+      "country": "United States",
+      "destination_airport": {
+        "code": "TPA"
+      },
+      "start_date": "2027-04-15",
+      "end_date": "2027-04-21",
+      "flight_price": 584,
+      "number_of_stops": 0,
+      "airline": "Southwest"
+    },
+    {
+      "name": "Savannah",
+      "country": "United States",
+      "destination_airport": {
+        "code": "SAV"
+      },
+      "start_date": "2027-04-29",
+      "end_date": "2027-05-05",
+      "flight_price": 810,
+      "number_of_stops": 1,
+      "airline": "American and Southwest"
+    },
+    {
+      "name": "Fort Lauderdale",
+      "country": "United States",
+      "destination_airport": {
+        "code": "MIA",
+        "location": "Miami",
+        "location_id": "/m/0f2v0"
+      },
+      "start_date": "2027-04-15",
+      "end_date": "2027-04-21",
+      "flight_price": 494,
+      "number_of_stops": 0,
+      "airline": "Delta"
+    },
+    {
+      "name": "Asheville",
+      "country": "United States",
+      "start_date": "2027-04-17",
+      "end_date": "2027-04-24"
+    },
+    {
+      "name": "St. Louis",
+      "country": "United States",
+      "destination_airport": {
+        "code": "STL"
+      },
+      "start_date": "2027-04-03",
+      "end_date": "2027-04-10",
+      "flight_price": 389,
+      "number_of_stops": 1,
+      "airline": "Delta"
+    },
+    {
+      "name": "Ottawa",
+      "country": "Canada",
+      "start_date": "2027-04-29",
+      "end_date": "2027-05-05"
+    }
+  ]
+}

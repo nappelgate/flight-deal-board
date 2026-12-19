@@ -1,0 +1,268 @@
+{
+  "search_parameters": {
+    "engine": "google_travel_explore",
+    "hl": "en",
+    "gl": "us",
+    "departure_id": "SNA,LAX",
+    "arrival_area_id": "/m/02j9z",
+    "month": "4",
+    "travel_duration": 2,
+    "travel_class": 1,
+    "adults": 2,
+    "currency": "USD"
+  },
+  "destinations": [
+    {
+      "name": "Paris",
+      "country": "France",
+      "destination_airport": {
+        "code": "ORY"
+      },
+      "start_date": "2027-04-30",
+      "end_date": "2027-05-06",
+      "flight_price": 1451,
+      "number_of_stops": 1,
+      "airline": "Royal Air Maroc"
+    },
+    {
+      "name": "London",
+      "country": "United Kingdom",
+      "destination_airport": {
+        "code": "STN"
+      },
+      "start_date": "2027-04-18",
+      "end_date": "2027-04-24",
+      "flight_price": 1249,
+      "number_of_stops": 1,
+      "airline": "Royal Air Maroc"
+    },
+    {
+      "name": "Rome",
+      "country": "Italy",
+      "destination_airport": {
+        "code": "FCO"
+      },
+      "start_date": "2027-04-16",
+      "end_date": "2027-04-22",
+      "flight_price": 1268,
+      "number_of_stops": 1,
+      "airline": "Royal Air Maroc"
+    },
+    {
+      "name": "Barcelona",
+      "country": "Spain",
+      "destination_airport": {
+        "code": "BCN"
+      },
+      "start_date": "2027-04-30",
+      "end_date": "2027-05-06",
+      "flight_price": 1351,
+      "number_of_stops": 1,
+      "airline": "Royal Air Maroc"
+    },
+    {
+      "name": "Amsterdam",
+      "country": "Netherlands",
+      "destination_airport": {
+        "code": "AMS"
+      },
+      "start_date": "2027-04-09",
+      "end_date": "2027-04-15",
+      "flight_price": 1384,
+      "number_of_stops": 1,
+      "airline": "Royal Air Maroc"
+    },
+    {
+      "name": "Venice",
+      "country": "Italy",
+      "start_date": "2027-04-18",
+      "end_date": "2027-04-26"
+    },
+    {
+      "name": "Lisbon",
+      "country": "Portugal",
+      "destination_airport": {
+        "code": "LIS"
+      },
+      "start_date": "2027-04-11",
+      "end_date": "2027-04-17",
+      "flight_price": 1330,
+      "number_of_stops": 1,
+      "airline": "Royal Air Maroc"
+    },
+    {
+      "name": "Berlin",
+      "country": "Germany",
+      "start_date": "2027-04-11",
+      "end_date": "2027-04-19"
+    },
+    {
+      "name": "Florence",
+      "country": "Italy",
+      "start_date": "2027-04-30",
+      "end_date": "2027-05-06"
+    },
+    {
+      "name": "Edinburgh",
+      "country": "United Kingdom",
+      "destination_airport": {
+        "code": "EDI"
+      },
+      "start_date": "2027-04-25",
+      "end_date": "2027-05-01",
+      "flight_price": 1548,
+      "number_of_stops": 1,
+      "airline": "British Airways and Scandinavian Airlines"
+    },
+    {
+      "name": "Prague",
+      "country": "Czechia",
+      "start_date": "2027-04-15",
+      "end_date": "2027-04-21"
+    },
+    {
+      "name": "Madrid",
+      "country": "Spain",
+      "start_date": "2027-04-16",
+      "end_date": "2027-04-22"
+    },
+    {
+      "name": "Athens",
+      "country": "Greece",
+      "destination_airport": {
+        "code": "ATH"
+      },
+      "start_date": "2027-04-26",
+      "end_date": "2027-05-02",
+      "flight_price": 1560,
+      "number_of_stops": 2,
+      "airline": "Alaska, Condor, and SKY express"
+    },
+    {
+      "name": "Vienna",
+      "country": "Austria",
+      "start_date": "2027-04-16",
+      "end_date": "2027-04-25"
+    },
+    {
+      "name": "Budapest",
+      "country": "Hungary",
+      "start_date": "2027-04-17",
+      "end_date": "2027-04-26"
+    },
+    {
+      "name": "Malta",
+      "country": "Malta",
+      "start_date": "2027-04-19",
+      "end_date": "2027-04-27"
+    },
+    {
+      "name": "Santorini",
+      "country": "Greece",
+      "start_date": "2027-04-04",
+      "end_date": "2027-04-12"
+    },
+    {
+      "name": "Dublin",
+      "country": "Ireland",
+      "destination_airport": {
+        "code": "DUB"
+      },
+      "start_date": "2027-04-26",
+      "end_date": "2027-05-05",
+      "flight_price": 1389,
+      "number_of_stops": 0,
+      "airline": "Aer Lingus"
+    },
+    {
+      "name": "Copenhagen",
+      "country": "Denmark",
+      "destination_airport": {
+        "code": "CPH"
+      },
+      "start_date": "2027-04-19",
+      "end_date": "2027-04-27",
+      "flight_price": 1278,
+      "number_of_stops": 1,
+      "airline": "Delta"
+    },
+    {
+      "name": "Milan",
+      "country": "Italy",
+      "destination_airport": {
+        "code": "MXP"
+      },
+      "start_date": "2027-04-16",
+      "end_date": "2027-04-22",
+      "flight_price": 1068,
+      "number_of_stops": 1,
+      "airline": "Royal Air Maroc"
+    },
+    {
+      "name": "Dubrovnik",
+      "country": "Croatia",
+      "start_date": "2027-04-05",
+      "end_date": "2027-04-13"
+    },
+    {
+      "name": "Munich",
+      "country": "Germany",
+      "start_date": "2027-04-30",
+      "end_date": "2027-05-09"
+    },
+    {
+      "name": "Stockholm",
+      "country": "Sweden",
+      "start_date": "2027-04-15",
+      "end_date": "2027-04-21"
+    },
+    {
+      "name": "Porto",
+      "country": "Portugal",
+      "start_date": "2027-04-09",
+      "end_date": "2027-04-15"
+    },
+    {
+      "name": "Seville",
+      "country": "Spain",
+      "start_date": "2027-04-09",
+      "end_date": "2027-04-17"
+    },
+    {
+      "name": "Mykonos",
+      "country": "Greece",
+      "start_date": "2027-04-29",
+      "end_date": "2027-05-05"
+    },
+    {
+      "name": "Zürich",
+      "country": "Switzerland",
+      "start_date": "2027-04-23",
+      "end_date": "2027-04-29"
+    },
+    {
+      "name": "Naples",
+      "country": "Italy",
+      "start_date": "2027-04-18",
+      "end_date": "2027-04-27"
+    },
+    {
+      "name": "Reykjavík",
+      "country": "Iceland",
+      "destination_airport": {
+        "code": "KEF"
+      },
+      "start_date": "2027-04-08",
+      "end_date": "2027-04-14",
+      "flight_price": 1283,
+      "number_of_stops": 1,
+      "airline": "Icelandair and Southwest"
+    },
+    {
+      "name": "Manchester",
+      "country": "United Kingdom",
+      "start_date": "2027-04-30",
+      "end_date": "2027-05-06"
+    }
+  ]
+}

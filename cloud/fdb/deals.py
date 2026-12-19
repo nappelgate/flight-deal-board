@@ -77,3 +77,44 @@ def deal_from_json(o: dict) -> Deal:
         fetched_at=_parse_utc(o["fetched_at"]),
     )
 
+
+
+def _cheapest_flight(raw: dict) -> dict | None:
+    flights = raw.get("best_flights", []) + raw.get("other_flights", [])
+    priced = [f for f in flights if isinstance(f.get("price"), int)]
+    return min(priced, key=lambda f: f["price"]) if priced else None
+
+
+def _arrival_city(raw: dict) -> str | None:
+    try:
+        return raw["airports"][0]["arrival"][0]["city"]
+    except (KeyError, IndexError, TypeError):
+        return None
+
+
+def parse_flights(raw: dict, *, dest_iata: str, kind: Kind, outbound: date, return_: date,
+                  fetched_at: datetime, dest_city: str | None = None, adults: int = 2) -> Deal | None:
+    """Turn a SerpApi google_flights response into a Deal, or None unless Google calls it "low".
+
+    Spike finding: lowest_price and typical_price_range are already totals for the party.
+    """
+    ins = raw.get("price_insights") or {}
+    rng = ins.get("typical_price_range") or []
+    url = (raw.get("search_metadata") or {}).get("google_flights_url")
+    flight = _cheapest_flight(raw)
+    if ins.get("price_level") != "low" or len(rng) != 2 or not url or flight is None:
+        return None
+    price = int(ins.get("lowest_price", flight["price"]))
+    low, high = int(rng[0]), int(rng[1])
+    below = max(0, low - price)
+    airlines = tuple(dict.fromkeys(s["airline"] for s in flight.get("flights", []) if s.get("airline")))
+    return Deal(
+        kind=kind, dest_iata=dest_iata,
+        dest_city=dest_city or _arrival_city(raw) or dest_iata,
+        price_total=price, currency="USD", adults=adults,
+        typical_low=low, typical_high=high,
+        below_typical_abs=below, below_typical_pct=round(100 * below / low) if low else 0,
+        outbound=outbound, return_=return_,
+        airlines=airlines, stops=len(flight.get("layovers") or []),
+        booking_url=url, fetched_at=fetched_at,
+    )
