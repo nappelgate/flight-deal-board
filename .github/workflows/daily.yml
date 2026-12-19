@@ -1,0 +1,58 @@
+name: daily-deals
+
+on:
+  schedule:
+    - cron: "17 9 * * *"   # 09:17 UTC = 01:17 Pacific; off the hour to avoid queue spikes
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+env:
+  # Non-obvious folder on gh-pages; the board fetches <pages-url>/<SITE_FOLDER>/deals.json
+  SITE_FOLDER: fdb-874del
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the published folder from gh-pages (missing on the first run)
+        run: |
+          mkdir -p "site/$SITE_FOLDER"
+          if git fetch --depth 1 origin gh-pages 2>/dev/null; then
+            git archive FETCH_HEAD "$SITE_FOLDER" | tar -x -C site || echo "no previous folder yet"
+          else
+            echo "no gh-pages branch yet"
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install ./cloud
+
+      - name: Search fares and build deals.json
+        env:
+          FDB_CONFIG: ${{ vars.FDB_CONFIG }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: python -m fdb.run --site-dir "site/$SITE_FOLDER"
+
+      # Publishes even if the search step failed: run.py only ever writes a good file,
+      # so partial results land and the failed step still emails the owner.
+      - name: Publish to gh-pages
+        if: always() && hashFiles(format('site/{0}/deals.json', env.SITE_FOLDER)) != ''
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: site/${{ env.SITE_FOLDER }}
+          destination_dir: ${{ env.SITE_FOLDER }}
+          keep_files: true
+          commit_message: "deals: ${{ github.run_id }}"
