@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date
 from math import ceil
 
-# Provisional until the spike (docs/spike-notes.md) fixes the per-day search split.
+# Confirmed by the spike (docs/spike-notes.md): 3 favorites + 1 Explore + 2 surprise checks = 6/day.
 FAVORITES_PER_DAY = 3
 
 
