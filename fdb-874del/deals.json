@@ -1,16 +1,76 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-25T00:36:23Z",
+  "generated_at": "2026-12-25T07:16:59Z",
   "home": "SNA,LAX",
   "tz": "America/Los_Angeles",
   "quiet_start": "23:00",
   "quiet_end": "07:00",
-  "budget_used_this_month": 6,
+  "budget_used_this_month": 27,
   "firmware": {
     "version": 4,
     "url": "https://nappelgate.github.io/flight-deal-board/fdb-874del/firmware-4.bin"
   },
   "deals": [
+    {
+      "kind": "favorite",
+      "dest_iata": "ICN",
+      "dest_city": "Seoul",
+      "price_total": 1528,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 1950,
+      "typical_high": 2750,
+      "below_typical_abs": 422,
+      "below_typical_pct": 22,
+      "outbound": "2027-05-11",
+      "return": "2027-05-18",
+      "airlines": [
+        "Air Premia"
+      ],
+      "stops": 0,
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA1LTExagcIARIDU05BagcIARIDTEFYcgcIARIDSUNOGicSCjIwMjctMDUtMThqBwgBEgNJQ05yBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-25T07:16:59Z"
+    },
+    {
+      "kind": "favorite",
+      "dest_iata": "PDX",
+      "dest_city": "Portland",
+      "price_total": 296,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 325,
+      "typical_high": 590,
+      "below_typical_abs": 29,
+      "below_typical_pct": 9,
+      "outbound": "2027-05-11",
+      "return": "2027-05-18",
+      "airlines": [
+        "Frontier"
+      ],
+      "stops": 0,
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA1LTExagcIARIDU05BagcIARIDTEFYcgcIARIDUERYGicSCjIwMjctMDUtMThqBwgBEgNQRFhyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-25T07:16:59Z"
+    },
+    {
+      "kind": "favorite",
+      "dest_iata": "SIN",
+      "dest_city": "Singapore",
+      "price_total": 1601,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 1700,
+      "typical_high": 2450,
+      "below_typical_abs": 99,
+      "below_typical_pct": 6,
+      "outbound": "2027-05-11",
+      "return": "2027-05-18",
+      "airlines": [
+        "Korean Air"
+      ],
+      "stops": 1,
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA1LTExagcIARIDU05BagcIARIDTEFYcgcIARIDU0lOGicSCjIwMjctMDUtMThqBwgBEgNTSU5yBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-25T07:16:59Z"
+    },
     {
       "kind": "surprise",
       "dest_iata": "LIR",
@@ -30,6 +90,87 @@
       "stops": 0,
       "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA1LTAxagcIARIDU05BagcIARIDTEFYcgcIARIDTElSGicSCjIwMjctMDUtMDdqBwgBEgNMSVJyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
       "fetched_at": "2026-12-25T00:36:23Z"
+    },
+    {
+      "kind": "favorite",
+      "dest_iata": "OGG",
+      "dest_city": "Kahului",
+      "price_total": 713,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 590,
+      "typical_high": 800,
+      "below_typical_abs": 0,
+      "below_typical_pct": 0,
+      "outbound": "2027-05-11",
+      "return": "2027-05-18",
+      "airlines": [
+        "Alaska"
+      ],
+      "stops": 0,
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA1LTExagcIARIDU05BagcIARIDTEFYcgcIARIDT0dHGicSCjIwMjctMDUtMThqBwgBEgNPR0dyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-25T07:16:59Z"
+    },
+    {
+      "kind": "favorite",
+      "dest_iata": "SJO",
+      "dest_city": "San José",
+      "price_total": 1181,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 830,
+      "typical_high": 1100,
+      "below_typical_abs": 0,
+      "below_typical_pct": 0,
+      "outbound": "2027-05-11",
+      "return": "2027-05-18",
+      "airlines": [
+        "United"
+      ],
+      "stops": 1,
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA1LTExagcIARIDU05BagcIARIDTEFYcgcIARIDU0pPGicSCjIwMjctMDUtMThqBwgBEgNTSk9yBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-25T07:16:59Z"
+    },
+    {
+      "kind": "favorite",
+      "dest_iata": "HND",
+      "dest_city": "Tokyo",
+      "price_total": 1753,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 1200,
+      "typical_high": 1800,
+      "below_typical_abs": 0,
+      "below_typical_pct": 0,
+      "outbound": "2027-02-16",
+      "return": "2027-02-23",
+      "airlines": [
+        "American"
+      ],
+      "stops": 0,
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTAyLTE2agcIARIDU05BagcIARIDTEFYcgcIARIDSE5EGicSCjIwMjctMDItMjNqBwgBEgNITkRyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-25T07:16:59Z"
+    },
+    {
+      "kind": "favorite",
+      "dest_iata": "OKA",
+      "dest_city": "Okinawa",
+      "price_total": 1925,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 1250,
+      "typical_high": 1950,
+      "below_typical_abs": 0,
+      "below_typical_pct": 0,
+      "outbound": "2027-02-16",
+      "return": "2027-02-23",
+      "airlines": [
+        "Cathay Pacific",
+        "Hong Kong Express"
+      ],
+      "stops": 1,
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTAyLTE2agcIARIDU05BagcIARIDTEFYcgcIARIDT0tBGicSCjIwMjctMDItMjNqBwgBEgNPS0FyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-25T07:16:59Z"
     }
   ]
 }
