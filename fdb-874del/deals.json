@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-25T00:36:23Z",
+  "home": "SNA,LAX",
+  "tz": "America/Los_Angeles",
+  "quiet_start": "23:00",
+  "quiet_end": "07:00",
+  "budget_used_this_month": 6,
+  "firmware": null,
+  "deals": [
+    {
+      "kind": "surprise",
+      "dest_iata": "LIR",
+      "dest_city": "Tamarindo",
+      "price_total": 929,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 990,
+      "typical_high": 1300,
+      "below_typical_abs": 61,
+      "below_typical_pct": 6,
+      "outbound": "2027-05-01",
+      "return": "2027-05-07",
+      "airlines": [
+        "Alaska"
+      ],
+      "stops": 0,
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA1LTAxagcIARIDU05BagcIARIDTEFYcgcIARIDTElSGicSCjIwMjctMDUtMDdqBwgBEgNMSVJyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-25T00:36:23Z"
+    }
+  ]
+}
