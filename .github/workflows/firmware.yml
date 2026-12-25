@@ -1,0 +1,66 @@
+name: firmware
+
+# Publishes a remote update: set FW_VERSION in firmware/src/config.h to n, commit, then push the tag fw-v<n>.
+# The board installs it after its next hourly fetch.
+on:
+  push:
+    tags: ["fw-v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily   # shared with daily.yml: both write to gh-pages
+  cancel-in-progress: false
+
+env:
+  SITE_FOLDER: fdb-874del
+  PAGES_URL: https://nappelgate.github.io/flight-deal-board
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches FW_VERSION
+        run: |
+          n="${GITHUB_REF_NAME#fw-v}"
+          [[ "$n" =~ ^[1-9][0-9]*$ ]] || { echo "tag must be fw-v<number>"; exit 1; }
+          grep -q "FW_VERSION = $n;" firmware/src/config.h || { echo "FW_VERSION in config.h is not $n"; exit 1; }
+          echo "N=$n" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install platformio==6.2.0
+
+      - name: Test and build
+        working-directory: firmware
+        run: |
+          pio test -e native
+          pio run -e device
+
+      - name: Add the update to the published folder
+        run: |
+          mkdir -p site
+          git fetch --depth 1 origin gh-pages
+          git archive FETCH_HEAD "$SITE_FOLDER" | tar -x -C site
+          cd "site/$SITE_FOLDER"
+          cp "$GITHUB_WORKSPACE/firmware/.pio/build/device/firmware.bin" "firmware-$N.bin"
+          jq -n --argjson v "$N" --arg u "$PAGES_URL/$SITE_FOLDER/firmware-$N.bin" '{version: $v, url: $u}' > firmware.json
+          # Announce it now instead of waiting for the next daily fare search
+          jq --slurpfile fw firmware.json '.firmware = $fw[0]' deals.json > deals.new
+          mv deals.new deals.json
+          ls -l && cat firmware.json
+
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: site/${{ env.SITE_FOLDER }}
+          destination_dir: ${{ env.SITE_FOLDER }}
+          keep_files: true
+          commit_message: "firmware: v${{ env.N }}"
