@@ -1,4 +1,4 @@
-"""Recipient config, read from the FDB_CONFIG Actions variable (TOML text)."""
+"""Recipient config, read from the FDB_CONFIG Actions secret (TOML text)."""
 from __future__ import annotations
 
 import re

@@ -1,4 +1,4 @@
-# Copy this into the GitHub Actions variable FDB_CONFIG (Settings > Secrets and variables > Actions > Variables).
+# Copy this into the GitHub Actions secret FDB_CONFIG (Settings > Secrets and variables > Actions > Secrets).
 # The real values are never committed.
 home = "ORD"                 # recipient's home airport (IATA)
 favorites = ["LIS", "KEF"]   # up to 9; more than 6 are each checked every 3 days

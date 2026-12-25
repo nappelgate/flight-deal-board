@@ -12,7 +12,7 @@ A split-flap-style display of below-typical airfares from the home airport(s).
 1. Repo **Settings → Pages**: deploy from branch `gh-pages` (it appears after the first run).
 2. **Settings → Secrets and variables → Actions**:
    - Secret `SERPAPI_KEY`: the SerpApi key.
-   - Variable `FDB_CONFIG`: TOML in the shape of `cloud/config.example.toml` (the real one is kept locally in the git-ignored `cloud/config.local.toml`).
+   - Secret `FDB_CONFIG`: TOML in the shape of `cloud/config.example.toml` (the real one is kept locally in the git-ignored `cloud/config.local.toml`).
 3. **Actions → daily-deals → Run workflow** for a first run. It then runs daily at 09:17 UTC.
 4. The board's feed URL is `https://<user>.github.io/<repo>/fdb-874del/deals.json`.
 

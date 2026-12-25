@@ -140,7 +140,7 @@ def main(argv: list[str] | None = None, *, make_api=SerpApi, now: datetime | Non
     merged = merge_deals(previous, fresh, checked, today)
     payload = build_payload(cfg, merged, budget, _read_json(site / "firmware.json"), now)
     _write_json(site / "deals.json", payload)
-    print(f"searches today: {api.calls}, month: {budget.used}; checked {sorted(checked)}; "
+    print(f"searches today: {api.calls}, month: {budget.used}; checked {len(checked)} places; "
           f"{len(fresh)} new low fares; publishing {len(merged)} deals")
     if error:
         print(f"run stopped early: {error}", file=sys.stderr)

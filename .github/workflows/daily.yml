@@ -40,7 +40,7 @@ jobs:
 
       - name: Search fares and build deals.json
         env:
-          FDB_CONFIG: ${{ vars.FDB_CONFIG }}
+          FDB_CONFIG: ${{ secrets.FDB_CONFIG }}
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
         run: python -m fdb.run --site-dir "site/$SITE_FOLDER"
 
