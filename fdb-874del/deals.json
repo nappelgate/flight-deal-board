@@ -7,8 +7,8 @@
   "quiet_end": "07:00",
   "budget_used_this_month": 27,
   "firmware": {
-    "version": 4,
-    "url": "https://nappelgate.github.io/flight-deal-board/fdb-874del/firmware-4.bin"
+    "version": 5,
+    "url": "https://nappelgate.github.io/flight-deal-board/fdb-874del/firmware-5.bin"
   },
   "deals": [
     {
