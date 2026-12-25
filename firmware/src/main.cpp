@@ -1,79 +1,109 @@
-// Board bring-up: a test pattern, a flap row and a backlight blink every 10 s.
-// Task 6 replaces this with the real loop.
 #include <Arduino.h>
 #include <lvgl.h>
+#include <time.h>
 
 #include "board/board.h"
 #include "card_text.h"
-#include "ui/flap_row.h"
+#include "config.h"
+#include "net/feed_store.h"
+#include "net/net.h"
+#include "rules.h"
+#include "sample_feed.h"
+#include "ui/screens.h"
 
 namespace {
-lv_obj_t* row = nullptr;
-bool lit = true;
-uint32_t next_ms = 10000;
 
-lv_obj_t* text(const char* s, int x, int y, uint32_t color) {
-  lv_obj_t* l = lv_label_create(lv_screen_active());
-  lv_label_set_text(l, s);
-  lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0);
-  lv_obj_set_style_text_color(l, lv_color_hex(color), 0);
-  lv_obj_set_pos(l, x, y);
-  return l;
+fdb::Feed feed;
+uint32_t feed_rev = 0;
+std::string shown;      // which card is up, so the flaps only move when it changes
+bool backlight = true;
+
+std::optional<int64_t> clock_now() {
+  const time_t t = time(nullptr);
+  if (t < 1700000000) return std::nullopt;  // not synced yet
+  return static_cast<int64_t>(t);
 }
 
-lv_obj_t* block(int x, int y, int w, int h, uint32_t color) {
-  lv_obj_t* o = lv_obj_create(lv_screen_active());
-  lv_obj_remove_style_all(o);
-  lv_obj_set_pos(o, x, y);
-  lv_obj_set_size(o, w, h);
-  lv_obj_set_style_bg_color(o, lv_color_hex(color), 0);
-  lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
-  return o;
+int tz_offset(time_t t) {
+  struct tm local, utc;
+  localtime_r(&t, &local);
+  gmtime_r(&t, &utc);
+  int days = local.tm_yday - utc.tm_yday;
+  if (days > 1) days = -1;   // the two fall in different years
+  if (days < -1) days = 1;
+  return days * 86400 + (local.tm_hour - utc.tm_hour) * 3600 + (local.tm_min - utc.tm_min) * 60;
 }
 
-void draw_pattern() {
-  lv_obj_set_style_bg_color(lv_screen_active(), lv_color_black(), 0);
-  // One 2 px line on each edge: all four must be visible
-  block(0, 0, BOARD_W, 2, 0xFFFFFF);
-  block(0, BOARD_H - 2, BOARD_W, 2, 0xFFFFFF);
-  block(0, 0, 2, BOARD_H, 0xFFFFFF);
-  block(BOARD_W - 2, 0, 2, BOARD_H, 0xFFFFFF);
-  const struct { const char* name; uint32_t color, ink; } bars[] = {
-      {"RED", 0xFF0000, 0xFFFFFF},  {"GREEN", 0x00FF00, 0x000000}, {"BLUE", 0x0000FF, 0xFFFFFF},
-      {"WHITE", 0xFFFFFF, 0x000000}, {"YELLOW", 0xF5C518, 0x000000}};
-  for (int i = 0; i < 5; ++i) {
-    block(20 + i * 152, 60, 152, 150, bars[i].color);
-    text(bars[i].name, 30 + i * 152, 70, bars[i].ink);
+void update() {
+  static const fdb::Rotation rotation;
+  const NetState net = net_state();
+  if (net.feed_rev != feed_rev) {
+    feed = net_feed();
+    feed_rev = net.feed_rev;
+    shown.clear();
   }
-  for (int i = 0; i < 32; ++i) block(16 + i * 24, 220, 24, 40, 0x010101 * (i * 255 / 31));
-  text("TOP", 380, 14, 0xFFFFFF);
-  text("Backlight turns off for 1 second, every 10 seconds", 130, 430, 0xAAAAAA);
-  row = flap_row_create(lv_screen_active(), fdb::W_DEST, lv_color_hex(0xF2EFE6));
-  lv_obj_align(row, LV_ALIGN_TOP_MID, 0, 310);
+  const bool sample = SHOW_SAMPLES && !net.have_feed;
+  const auto now = clock_now();
+  struct tm local = {};
+  if (now) {
+    const time_t t = *now;
+    localtime_r(&t, &local);
+  }
+
+  static const fdb::Feed samples = sample_feed();
+  const auto deals = sample ? samples.deals : fdb::visible_deals(feed, now, now ? tz_offset(*now) : 0);
+  const int i = rotation.index(millis(), deals.size());
+  const bool setup = net.portal && (sample || i < 0);
+
+  if (setup) {
+    setup_screen_show(SETUP_SSID);
+    shown.clear();
+  } else if (i < 0) {
+    char hhmm[6] = "";
+    if (now) snprintf(hhmm, sizeof hhmm, "%02d:%02d", local.tm_hour, local.tm_min);
+    idle_screen_show(feed.home, hhmm);
+    shown.clear();
+  } else {
+    const fdb::Deal& d = deals[i];
+    const std::string age = sample ? "SAMPLE FARES, NOT REAL" : fdb::age_note(d.fetched_at, now);
+    const std::string key = std::to_string(i) + d.booking_url;
+    if (key != shown) {
+      deal_screen_show(fdb::card_text(d, age), d.booking_url);
+      shown = key;
+    }
+    deal_screen_age(age);
+  }
+  offline_dot(!setup && !net.fetch_ok);
+
+  const int from = fdb::parse_hhmm(feed.quiet_start), to = fdb::parse_hhmm(feed.quiet_end);
+  const bool quiet = !setup && now && from >= 0 && to >= 0 &&
+                     fdb::in_quiet_hours(local.tm_hour * 60 + local.tm_min, from, to);
+  if (backlight == quiet && board_backlight(!quiet)) backlight = !quiet;
 }
+
 }  // namespace
 
 void setup() {
   Serial.begin(115200);
-  Serial.printf("\nFlight Deal Board bring-up\nflash %u MB, psram %u KB\n",
-                ESP.getFlashChipSize() / 1048576, ESP.getPsramSize() / 1024);
+  Serial.printf("\nFlight Deal Board v%d\n", FW_VERSION);
   if (!board_init()) {
     Serial.println("board: FAILED");
     while (true) delay(1000);
   }
-  draw_pattern();
-  Serial.println("board: OK");
+  if (!store_begin()) Serial.println("storage: FAILED, fares won't survive a restart");
+  net_begin();
 }
 
 void loop() {
-  static int n = 0;
-  if (millis() >= next_ms) {
-    lit = !lit;
-    const bool ok = board_backlight(lit);
-    if (lit) flap_row_set(row, fdb::to_flap(n++ % 2 ? "Reykjavik" : "Lisbon", fdb::W_DEST));
-    Serial.printf("up %lu s, backlight %s (%s), heap %u, lowest %u\n", millis() / 1000, lit ? "on" : "off",
-                  ok ? "ok" : "NO ANSWER", ESP.getFreeHeap(), ESP.getMinFreeHeap());
-    next_ms = millis() + (lit ? 9000 : 1000);
+  static uint32_t next_update = 0, next_log = 0;
+  const uint32_t now = millis();
+  if (static_cast<int32_t>(now - next_update) >= 0) {
+    next_update = now + 200;
+    update();
+  }
+  if (static_cast<int32_t>(now - next_log) >= 0) {
+    next_log = now + 60000;
+    Serial.printf("up %lu min, heap %u, lowest %u\n", now / 60000, ESP.getFreeHeap(), ESP.getMinFreeHeap());
   }
   lv_timer_handler();
   delay(5);
