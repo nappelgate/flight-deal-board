@@ -1,5 +1,6 @@
 #include <unity.h>
 
+#include "qr_fit.h"
 #include "qr_view.h"
 
 using fdb::QrView;
@@ -36,11 +37,26 @@ void test_close_when_not_open() {
   TEST_ASSERT_EQUAL(9000, q.card_time(9000));
 }
 
+void test_fit_short_link() {  // 112 bytes: 45 squares
+  const auto f = fdb::qr_fit(112, 456);
+  TEST_ASSERT_EQUAL(45 * 9, f.code);
+  TEST_ASSERT_EQUAL(49 * 9, f.box);
+}
+void test_fit_real_link() {  // 204 bytes: 57 squares
+  const auto f = fdb::qr_fit(204, 456);
+  TEST_ASSERT_EQUAL(57 * 7, f.code);
+  TEST_ASSERT_EQUAL(61 * 7, f.box);
+}
+void test_fit_too_long() { TEST_ASSERT_EQUAL(0, fdb::qr_fit(5000, 456).code); }
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_closes_after_30_s);
   RUN_TEST(test_same_card_afterwards);
   RUN_TEST(test_second_tap_does_not_extend);
   RUN_TEST(test_close_when_not_open);
+  RUN_TEST(test_fit_short_link);
+  RUN_TEST(test_fit_real_link);
+  RUN_TEST(test_fit_too_long);
   return UNITY_END();
 }
