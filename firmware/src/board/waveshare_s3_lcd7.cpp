@@ -3,8 +3,10 @@
 #include <esp_heap_caps.h>
 #include <esp_lcd_panel_ops.h>
 #include <esp_lcd_panel_rgb.h>
+#include <esp_timer.h>
 
 #include "board.h"
+#include "tap_wake.h"
 
 // Pins, timings and expander values follow Waveshare's own demo:
 // github.com/waveshareteam/ESP32-S3-Touch-LCD-7, examples/ESP-IDF/09_lvgl_v9_demo
@@ -34,6 +36,9 @@ constexpr int DRAW_LINES = 40;
 
 esp_lcd_panel_handle_t panel = nullptr;
 bool lit = false;
+fdb::TapWake wake;
+
+int64_t now_ms() { return esp_timer_get_time() / 1000; }
 
 bool i2c_write(uint8_t addr, uint8_t value) {
   Wire.beginTransmission(addr);
@@ -81,7 +86,7 @@ void touch_poll(lv_indev_t*, lv_indev_data_t* data) {
     Wire.endTransmission();
   }
   data->point = at;
-  data->state = down && lit ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;  // ignore taps in the dark
+  data->state = wake.touch(down, lit, now_ms()) ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
 }
 
 bool panel_init() {
@@ -135,6 +140,8 @@ bool board_backlight(bool on) {
   if (ok) lit = on;
   return ok;
 }
+
+bool board_awake() { return wake.awake(now_ms()); }
 
 lv_display_t* board_init() {
   Wire.begin(I2C_SDA, I2C_SCL, 400000);

@@ -98,9 +98,12 @@ void update() {
 
   const int from = fdb::parse_hhmm(feed.quiet_start), to = fdb::parse_hhmm(feed.quiet_end);
   const bool quiet = !setup && now && from >= 0 && to >= 0 &&
-                     fdb::in_quiet_hours(local.tm_hour * 60 + local.tm_min, from, to);
+                     fdb::in_quiet_hours(local.tm_hour * 60 + local.tm_min, from, to) && !board_awake();
   if (quiet && qr.is_open()) close_qr();
-  if (backlight == quiet && board_backlight(!quiet)) backlight = !quiet;
+  if (backlight == quiet && board_backlight(!quiet)) {
+    backlight = !quiet;
+    Serial.printf("screen: %s\n", backlight ? "on" : "off for the night");
+  }
 }
 
 }  // namespace

@@ -10,7 +10,7 @@ Your first fares should appear within a minute or so.
 
 - **Found a trip you like?** Tap **SCAN TO BOOK** and point your phone's camera at the code. It closes after 30 seconds.
 - **Prices move.** Fares are checked about once a day, so look at the live price before you book.
-- **Dark from 11 pm to 7 am?** That's normal. It's sleeping.
+- **Dark from 11 pm to 7 am?** That's normal. It's sleeping. Tap the screen to wake it for a minute.
 - **"Waiting for fares"?** There are no good deals right now. Leave it plugged in.
 - **Red dot, or new Wi-Fi?** The board is offline. If the dot stays for 5 minutes, repeat steps 2 and 3, even if fares are still showing.
 - **Can't connect?** It needs 2.4 GHz Wi-Fi, and can't join networks that have a sign-in page. If you mistyped the password, repeat steps 2 and 3. FlightBoard-Setup can take 5 minutes to reappear.

@@ -13,5 +13,8 @@ lv_display_t* board_init();
 // The backlight sits behind the I/O expander, so it is on or off with no dimming.
 bool board_backlight(bool on);
 
+// Whether the screen was touched in the last minute, lit or not.
+bool board_awake();
+
 // Sends the picture on the panel over serial for tools/screenshot.py. Takes some seconds.
 void board_send_screen();
