@@ -6,6 +6,7 @@ import tomllib
 from dataclasses import dataclass, field
 
 _IATA = re.compile(r"^[A-Z]{3}$")
+MAX_FAVORITES = 9  # three a day, so each is still checked every 3 days
 _HHMM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
@@ -30,8 +31,8 @@ def load_config(text: str) -> Config:
     homes = cfg.home.split(",")
     if not 1 <= len(homes) <= 3 or not all(_IATA.match(h) for h in homes):
         raise ValueError(f"config: home must be 1-3 IATA codes like 'SNA,LAX', got {cfg.home!r}")
-    if len(cfg.favorites) > 6:
-        raise ValueError("config: at most 6 favorites")
+    if len(cfg.favorites) > MAX_FAVORITES:
+        raise ValueError(f"config: at most {MAX_FAVORITES} favorites")
     for f in cfg.favorites:
         if not _IATA.match(f):
             raise ValueError(f"config: favorite {f!r} is not a 3-letter IATA code")

@@ -31,3 +31,11 @@ def test_rotation_uneven_split_still_covers_all():
     for i in range(2):
         seen |= set(favorites_for_today(favs, d + timedelta(i), 3))
     assert seen == set(favs)
+
+
+def test_rotation_covers_seven_favorites_in_any_three_days():
+    favs = FAVS + ["SIN"]
+    for start in range(3):
+        days = [favorites_for_today(favs, date(2026, 12, 18) + timedelta(start + i), 3) for i in range(3)]
+        assert {f for day in days for f in day} == set(favs)
+        assert max(len(day) for day in days) <= 3

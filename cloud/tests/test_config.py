@@ -10,9 +10,18 @@ def test_load_config_defaults():
     assert c.favorites == ["LIS", "KEF"]
 
 
-def test_load_config_rejects_seven_favorites():
+def _with_favorites(n):
+    favs = ",".join(f'"AA{chr(65 + i)}"' for i in range(n))
+    return f'home="ORD"\nfavorites=[{favs}]\ntz="UTC"'
+
+
+def test_load_config_allows_nine_favorites():
+    assert len(load_config(_with_favorites(9)).favorites) == 9
+
+
+def test_load_config_rejects_ten_favorites():
     with pytest.raises(ValueError):
-        load_config('home="ORD"\nfavorites=["AAA","BBB","CCC","DDD","EEE","FFF","GGG"]\ntz="UTC"')
+        load_config(_with_favorites(10))
 
 
 def test_load_config_rejects_window_13():

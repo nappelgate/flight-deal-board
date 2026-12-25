@@ -1,7 +1,7 @@
 # Copy this into the GitHub Actions variable FDB_CONFIG (Settings > Secrets and variables > Actions > Variables).
 # The real values are never committed.
 home = "ORD"                 # recipient's home airport (IATA)
-favorites = ["LIS", "KEF"]   # up to 6
+favorites = ["LIS", "KEF"]   # up to 9; more than 6 are each checked every 3 days
 tz = "America/Chicago"       # recipient's timezone (IANA name)
 surprise_count = 2
 window_months = 12           # look-ahead, 1..12
