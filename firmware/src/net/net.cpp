@@ -36,7 +36,7 @@ void publish(const fdb::Feed& f) {
   });
 }
 
-bool fetch() {
+bool fetch_feed(fdb::Feed& f) {
   NetworkClientSecure tls;
   tls.useBuiltinCACertBundle();  // checks the server's certificate
   HTTPClient http;
@@ -52,7 +52,6 @@ bool fetch() {
   const String body = http.getString();
   http.end();
   const std::string json(body.c_str(), body.length());
-  fdb::Feed f;
   std::string err;
   if (!fdb::parse_feed(json, f, err)) {
     Serial.printf("fetch: rejected, %s\n", err.c_str());
@@ -62,6 +61,13 @@ bool fetch() {
   publish(f);
   Serial.printf("fetch: ok, %u deals\n", static_cast<unsigned>(f.deals.size()));
   ota_mark_good();
+  return true;
+}
+
+bool fetch() {
+  fdb::Feed f;
+  if (!fetch_feed(f)) return false;
+  // Only now that the feed's secure connection is closed: there isn't memory for two at once
   ota_check(f);
   return true;
 }

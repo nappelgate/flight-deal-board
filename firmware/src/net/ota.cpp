@@ -39,7 +39,7 @@ void ota_check(const fdb::Feed& f) {
     prefs.end();
     return;
   }
-  Serial.printf("ota: installing v%d\n", f.fw_version);
+  Serial.printf("ota: installing v%d, heap %u\n", f.fw_version, ESP.getFreeHeap());
   NetworkClientSecure tls;
   tls.useBuiltinCACertBundle();
   httpUpdate.rebootOnUpdate(false);
