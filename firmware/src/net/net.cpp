@@ -11,6 +11,7 @@
 #include "../config.h"
 #include "deal_parse.h"
 #include "feed_store.h"
+#include "ota.h"
 #include "tz.h"
 
 namespace {
@@ -60,6 +61,8 @@ bool fetch() {
   if (!feed_save_atomic(json)) Serial.println("cache: save failed");
   publish(f);
   Serial.printf("fetch: ok, %u deals\n", static_cast<unsigned>(f.deals.size()));
+  ota_mark_good();
+  ota_check(f);
   return true;
 }
 
@@ -121,6 +124,7 @@ void net_task(void*) {
       ok = fetch();
       last_try = millis();
     }
+    ota_watch();
     with_state([&] {
       state.online = online;
       state.portal = portal;
