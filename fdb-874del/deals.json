@@ -6,7 +6,10 @@
   "quiet_start": "23:00",
   "quiet_end": "07:00",
   "budget_used_this_month": 6,
-  "firmware": null,
+  "firmware": {
+    "version": 2,
+    "url": "https://nappelgate.github.io/flight-deal-board/fdb-874del/firmware-2.bin"
+  },
   "deals": [
     {
       "kind": "surprise",
