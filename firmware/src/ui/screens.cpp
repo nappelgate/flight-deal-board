@@ -4,13 +4,16 @@
 
 #include <lvgl.h>
 
+#include <vector>
+
 #include "../board/board.h"
+#include "flap_motion.h"
 #include "flap_row.h"
+#include "glass.h"
 #include "qr_fit.h"
 
 namespace {
 
-constexpr uint32_t INK = 0xF2EFE6, DIM = 0x8B8B8B, YELLOW = 0xF5C518, GREEN = 0x3DDC84;
 constexpr int X0 = 72;
 constexpr int BOX_SETUP = 260;  // most room each white box may take
 constexpr int BOX_BOOK = 456;
@@ -18,32 +21,34 @@ constexpr int BOX_BOOK = 456;
 void (*qr_cb)() = nullptr;
 void (*close_cb)() = nullptr;
 
-struct { lv_obj_t *scr = nullptr, *dest, *price, *pct, *note, *dates, *via, *kind, *suffix, *stops, *age; } deal;
-struct { lv_obj_t *scr = nullptr, *dest, *price, *dates, *left, *qr; } book;
+struct { lv_obj_t *scr = nullptr, *dest, *price, *pct, *note1, *note2, *dates, *via, *kind, *suffix, *stops, *age, *timer; } deal;
+struct { lv_obj_t *scr = nullptr, *dest, *price, *suffix, *dates, *left, *qr; } book;
 struct { lv_obj_t *scr = nullptr, *home, *clock; } idle;
 lv_obj_t* setup_scr = nullptr;
+lv_obj_t* qr_button = nullptr;
+lv_draw_buf_t* qr_pane = nullptr;
+constexpr int QR_W = 200, QR_H = 64;
+
+fdb::Look look = fdb::look_steady(0);
+std::vector<lv_obj_t*> backs, letters;  // screens, and lettering that doesn't flip: coloured by screens_look()
 lv_obj_t* dot = nullptr;
 
 lv_obj_t* screen() {
   lv_obj_t* s = lv_obj_create(nullptr);
-  lv_obj_set_style_bg_color(s, lv_color_hex(FLAP_BACKDROP), 0);
+  lv_obj_set_style_bg_color(s, lv_color_hex(look.bg), 0);
+  backs.push_back(s);
   lv_obj_remove_flag(s, LV_OBJ_FLAG_SCROLLABLE);
   return s;
 }
 
-lv_obj_t* label(lv_obj_t* p, int x, int y, const lv_font_t* font, uint32_t color, const char* s = "") {
+lv_obj_t* label(lv_obj_t* p, int x, int y, const lv_font_t* font, const char* s = "") {
   lv_obj_t* l = lv_label_create(p);
   lv_label_set_text(l, s);
   lv_obj_set_style_text_font(l, font, 0);
-  lv_obj_set_style_text_color(l, lv_color_hex(color), 0);
+  lv_obj_set_style_text_color(l, lv_color_hex(fdb::mix_rgb(look.bg, look.fg, look.labels)), 0);
+  letters.push_back(l);
   lv_obj_set_pos(l, x, y);
   return l;
-}
-
-lv_obj_t* flaps(lv_obj_t* p, int x, int y, size_t width, uint32_t color) {
-  lv_obj_t* r = flap_row_create(p, width, lv_color_hex(color));
-  lv_obj_set_pos(r, x, y);
-  return r;
 }
 
 lv_obj_t* qr_box(lv_obj_t* p) {
@@ -77,34 +82,43 @@ bool qr_set(lv_obj_t* q, const std::string& data, int max_box) {
 void on_qr(lv_event_t*) { if (qr_cb) qr_cb(); }
 void on_close(lv_event_t*) { if (close_cb) close_cb(); }
 
+void paint_button() {
+  if (!qr_pane) return;
+  fdb::draw_glass(QR_W, QR_H, 20, look.bg, look.fg, look.glass, reinterpret_cast<uint16_t*>(qr_pane->data),
+                  qr_pane->header.stride / 2);
+  lv_obj_invalidate(qr_button);
+}
+
 void build_deal() {
   lv_obj_t* s = deal.scr = screen();
-  const lv_font_t* small = &lv_font_montserrat_14;
   const lv_font_t* mid = &lv_font_montserrat_20;
-  deal.kind = label(s, X0, 12, mid, YELLOW);
   const struct { const char* name; int y; } rows[] = {{"TO", 44}, {"FARE", 122}, {"DATES", 200}, {"VIA", 278}};
-  for (const auto& r : rows) label(s, 14, r.y + 26, small, DIM, r.name);
-  deal.dest = flaps(s, X0, 44, fdb::W_DEST, INK);
-  deal.price = flaps(s, X0, 122, fdb::W_PRICE, YELLOW);
-  deal.suffix = label(s, 358, 144, mid, INK);
-  deal.pct = flaps(s, 430, 122, fdb::W_PCT, GREEN);
-  deal.note = label(s, 662, 132, mid, GREEN);
-  deal.dates = flaps(s, X0, 200, fdb::W_DATES, INK);
-  deal.via = flaps(s, X0, 278, fdb::W_VIA, INK);
-  deal.stops = label(s, X0, 360, mid, INK);
-  deal.age = label(s, X0, 434, mid, DIM);
+  for (const auto& r : rows) label(s, 14, r.y + 26, &lv_font_montserrat_14, r.name);
+  deal.kind = flap_row_create(s, X0, 10, fdb::W_KIND, FLAP_SMALL);
+  deal.dest = flap_row_create(s, X0, 44, fdb::W_DEST, FLAP_BIG);
+  deal.price = flap_row_create(s, X0, 122, fdb::W_PRICE, FLAP_BIG);
+  deal.suffix = label(s, 358, 144, mid);
+  deal.pct = flap_row_create(s, 430, 122, fdb::W_PCT, FLAP_BIG);
+  deal.note1 = flap_row_create(s, 662, 128, fdb::W_NOTE, FLAP_SMALL);
+  deal.note2 = flap_row_create(s, 662, 158, fdb::W_NOTE, FLAP_SMALL);
+  deal.dates = flap_row_create(s, X0, 200, fdb::W_DATES, FLAP_BIG);
+  deal.via = flap_row_create(s, X0, 278, fdb::W_VIA, FLAP_BIG);
+  deal.stops = flap_row_create(s, X0, 358, fdb::W_STOPS, FLAP_SMALL);
+  deal.age = flap_row_create(s, X0, 430, fdb::W_AGE, FLAP_SMALL);
+  deal.timer = flap_row_create(s, 14, 430, 2, FLAP_SMALL, 0.4f, fdb::COUNTDOWN_REEL);
 
-  lv_obj_t* b = lv_button_create(s);
-  lv_obj_set_size(b, 200, 64);
-  lv_obj_align(b, LV_ALIGN_BOTTOM_RIGHT, -20, -18);
+  lv_obj_t* b = qr_button = lv_button_create(s);
+  lv_obj_remove_style_all(b);
+  lv_obj_set_size(b, QR_W, QR_H);
+  lv_obj_set_pos(b, 580, 398);
   lv_obj_set_ext_click_area(b, 16);
-  lv_obj_set_style_bg_color(b, lv_color_hex(YELLOW), 0);
-  lv_obj_set_style_shadow_width(b, 0, 0);
+  qr_pane = lv_draw_buf_create(QR_W, QR_H, LV_COLOR_FORMAT_RGB565, LV_STRIDE_AUTO);
+  if (qr_pane) lv_obj_set_style_bg_image_src(b, qr_pane, 0);
+  lv_obj_set_style_bg_image_opa(b, static_cast<lv_opa_t>(look.labels * 255), 0);
+  paint_button();
+  lv_obj_set_style_opa(b, LV_OPA_60, LV_STATE_PRESSED);
   lv_obj_add_event_cb(b, on_qr, LV_EVENT_CLICKED, nullptr);
-  lv_obj_t* l = lv_label_create(b);
-  lv_label_set_text(l, "SCAN TO BOOK");
-  lv_obj_set_style_text_font(l, mid, 0);
-  lv_obj_set_style_text_color(l, lv_color_hex(0x141414), 0);
+  lv_obj_t* l = label(b, 0, 0, mid, "SCAN TO BOOK");
   lv_obj_center(l);
 }
 
@@ -113,12 +127,14 @@ void build_book() {
   lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_add_event_cb(s, on_close, LV_EVENT_CLICKED, nullptr);
   const lv_font_t* mid = &lv_font_montserrat_20;
-  label(s, 30, 40, mid, DIM, "SCAN TO BOOK");
-  book.dest = label(s, 30, 90, &lv_font_montserrat_32, INK);
-  book.price = label(s, 30, 145, &lv_font_montserrat_32, YELLOW);
-  book.dates = label(s, 30, 205, mid, INK);
-  book.left = label(s, 30, 390, mid, DIM);
-  label(s, 30, 420, mid, DIM, "Tap anywhere to close");
+  label(s, 30, 40, mid, "SCAN TO BOOK");
+  book.dest = flap_row_create(s, 30, 90, fdb::W_DEST, FLAP_MID);
+  book.price = flap_row_create(s, 30, 136, fdb::W_PRICE, FLAP_MID);
+  book.suffix = label(s, 164, 142, mid);
+  book.dates = flap_row_create(s, 30, 182, fdb::W_DATES, FLAP_MID);
+  label(s, 30, 384, mid, "Closes in");
+  book.left = flap_row_create(s, 130, 383, 2, FLAP_SMALL, 1, fdb::COUNTDOWN_REEL);
+  label(s, 30, 420, mid, "Tap anywhere to close");
   book.qr = qr_box(s);
   lv_obj_align(lv_obj_get_parent(book.qr), LV_ALIGN_RIGHT_MID, -12, 0);
 }
@@ -134,52 +150,66 @@ void screens_begin(void (*qr)(), void (*close)()) {
   close_cb = close;
 }
 
-void deal_screen_show(const fdb::CardText& c) {
+void screens_look(const fdb::Look& l) {
+  const bool same_colors = l.bg == look.bg && l.fg == look.fg && l.glass == look.glass;
+  if (same_colors && l.labels == look.labels) return;
+  look = l;
+  const lv_color_t ink = lv_color_hex(fdb::mix_rgb(l.bg, l.fg, l.labels));
+  for (lv_obj_t* o : letters) lv_obj_set_style_text_color(o, ink, 0);
+  if (qr_button) lv_obj_set_style_bg_image_opa(qr_button, static_cast<lv_opa_t>(l.labels * 255), 0);
+  if (same_colors) return;  // the flaps are mid-flip then: leave them be
+  if (qr_button) paint_button();
+  for (lv_obj_t* o : backs) lv_obj_set_style_bg_color(o, lv_color_hex(l.bg), 0);
+  flap_look(l);
+}
+
+void deal_screen_show(const fdb::CardText& c, bool reveal) {
   if (!deal.scr) build_deal();
   load(deal.scr);
-  flap_row_set(deal.dest, c.dest);
-  flap_row_set(deal.price, c.price);
-  flap_row_set(deal.pct, c.pct);
-  const bool below = c.pct[0] != ' ';  // otherwise the note takes the percentage's place
-  lv_obj_set_flag(deal.pct, LV_OBJ_FLAG_HIDDEN, !below);
-  lv_label_set_text(deal.note, c.price_note.c_str());
-  lv_obj_set_x(deal.note, below ? 662 : 430);
-  lv_obj_set_style_text_color(deal.note, lv_color_hex(c.price_note[0] == 'B' ? GREEN : DIM), 0);
-  flap_row_set(deal.dates, c.dates);
-  flap_row_set(deal.via, c.via);
-  lv_label_set_text(deal.kind, c.kind_label.c_str());
+  const auto put = reveal ? flap_row_reveal : flap_row_set;
+  put(deal.kind, fdb::to_flap(c.kind_label, fdb::W_KIND));
+  put(deal.dest, c.dest);
+  put(deal.price, c.price);
+  put(deal.pct, c.pct);
+  const size_t cut = c.price_note.find('\n');
+  put(deal.note1, fdb::to_flap(c.price_note.substr(0, cut), fdb::W_NOTE));
+  put(deal.note2, fdb::to_flap(c.price_note.substr(cut + 1), fdb::W_NOTE));
+  put(deal.dates, c.dates);
+  put(deal.via, c.via);
+  put(deal.stops, fdb::to_flap(c.stops_label, fdb::W_STOPS));
+  put(deal.age, fdb::to_flap(c.age, fdb::W_AGE));
+  if (reveal) put(deal.timer, "  ");
   lv_label_set_text(deal.suffix, c.price_suffix.c_str());
-  lv_label_set_text(deal.stops, c.stops_label.c_str());
-  deal_screen_age(c.age);
 }
 
 bool qr_screen_show(const fdb::CardText& c, const std::string& url) {
   if (!book.scr) build_book();
   if (!qr_set(book.qr, url, BOX_BOOK)) return false;
-  lv_label_set_text(book.dest, c.dest.c_str());
-  lv_label_set_text_fmt(book.price, "%s %s", c.price.c_str(), c.price_suffix.c_str());
-  lv_label_set_text(book.dates, c.dates.c_str());
+  flap_row_set(book.dest, c.dest);
+  flap_row_set(book.price, c.price);
+  lv_label_set_text(book.suffix, c.price_suffix.c_str());
+  flap_row_set(book.dates, c.dates);
   load(book.scr);
   return true;
 }
 
 void qr_screen_countdown(int seconds) {
-  static int last = -1;
-  if (!book.scr || seconds == last) return;
-  last = seconds;
-  lv_label_set_text_fmt(book.left, "Closes in %d s", seconds);
+  if (book.scr) flap_row_set(book.left, fdb::countdown_text(seconds));
 }
 
 void deal_screen_age(const std::string& age) {
-  if (deal.scr && age != lv_label_get_text(deal.age)) lv_label_set_text(deal.age, age.c_str());
+  if (deal.scr) flap_row_set(deal.age, fdb::to_flap(age, fdb::W_AGE));
+}
+
+void deal_screen_timer(int seconds) {
+  if (deal.scr) flap_row_set(deal.timer, fdb::countdown_text(seconds));
 }
 
 void idle_screen_show(const std::string& home, const std::string& clock) {
   if (!idle.scr) {
     idle.scr = screen();
-    idle.clock = flaps(idle.scr, 0, 0, 5, INK);
-    lv_obj_align(idle.clock, LV_ALIGN_CENTER, 0, -40);
-    idle.home = label(idle.scr, 0, 0, &lv_font_montserrat_20, DIM);
+    idle.clock = flap_row_create(idle.scr, 262, 166, 5, FLAP_BIG);
+    idle.home = label(idle.scr, 0, 0, &lv_font_montserrat_20);
     lv_obj_align(idle.home, LV_ALIGN_CENTER, 0, 40);
   }
   load(idle.scr);
@@ -191,8 +221,8 @@ void idle_screen_show(const std::string& home, const std::string& clock) {
 void setup_screen_show(const char* ssid) {
   if (!setup_scr) {
     lv_obj_t* s = setup_scr = screen();
-    label(s, 40, 40, &lv_font_montserrat_40, YELLOW, "LET'S GET ONLINE");
-    lv_obj_t* l = label(s, 40, 130, &lv_font_montserrat_20, INK);
+    label(s, 40, 40, &lv_font_montserrat_40, "LET'S GET ONLINE");
+    lv_obj_t* l = label(s, 40, 130, &lv_font_montserrat_20);
     lv_label_set_text_fmt(l,
                           "1.  On your phone, scan the code,\n"
                           "     or join the Wi-Fi network\n"
@@ -216,10 +246,12 @@ void offline_dot(bool show) {
   if (!dot) {
     dot = lv_obj_create(lv_layer_top());
     lv_obj_remove_style_all(dot);
-    lv_obj_set_size(dot, 10, 10);
-    lv_obj_set_style_radius(dot, 5, 0);
+    lv_obj_set_size(dot, 14, 14);
+    lv_obj_set_style_radius(dot, 7, 0);
     lv_obj_set_style_bg_color(dot, lv_color_hex(0xD9534F), 0);
     lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(dot, 2, 0);  // so it shows on the red card too
+    lv_obj_set_style_border_color(dot, lv_color_hex(0xF2EDE0), 0);
     lv_obj_align(dot, LV_ALIGN_TOP_RIGHT, -12, 12);
   }
   lv_obj_set_flag(dot, LV_OBJ_FLAG_HIDDEN, !show);

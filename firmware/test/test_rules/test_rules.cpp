@@ -98,13 +98,23 @@ void test_quiet_same_day_window() {
 }
 
 void test_rotation_every_20s() {
-  Rotation r;
+  Rotation r(20000);
   TEST_ASSERT_EQUAL(0, r.index(19999, 3));
   TEST_ASSERT_EQUAL(1, r.index(20000, 3));
   TEST_ASSERT_EQUAL(0, r.index(60000, 3));
 }
 
-void test_rotation_empty() { TEST_ASSERT_EQUAL(-1, Rotation().index(5000, 0)); }
+void test_rotation_empty() { TEST_ASSERT_EQUAL(-1, Rotation(20000).index(5000, 0)); }
+
+void test_seconds_to_the_next_card() {
+  Rotation r(20000);
+  TEST_ASSERT_EQUAL(20, r.seconds_left(0, 8));
+  TEST_ASSERT_EQUAL(20, r.seconds_left(999, 8));
+  TEST_ASSERT_EQUAL(19, r.seconds_left(1000, 8));
+  TEST_ASSERT_EQUAL(1, r.seconds_left(39999, 8));
+  TEST_ASSERT_EQUAL(-1, r.seconds_left(5000, 1));
+  TEST_ASSERT_EQUAL(-1, r.seconds_left(5000, 0));
+}
 
 int main() {
   UNITY_BEGIN();
@@ -123,5 +133,6 @@ int main() {
   RUN_TEST(test_quiet_same_day_window);
   RUN_TEST(test_rotation_every_20s);
   RUN_TEST(test_rotation_empty);
+  RUN_TEST(test_seconds_to_the_next_card);
   return UNITY_END();
 }

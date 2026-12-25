@@ -4,6 +4,7 @@
 #include <time.h>
 
 #include "board/board.h"
+#include "card_cycle.h"
 #include "card_text.h"
 #include "config.h"
 #include "net/feed_store.h"
@@ -18,6 +19,7 @@ namespace {
 fdb::Feed feed;
 uint32_t feed_rev = 0;
 std::string shown;      // which card is up, so the flaps only move when it changes
+int64_t shown_turn = -1;
 bool backlight = true;
 fdb::QrView qr;
 fdb::CardText card;     // the fare on screen, for the QR code
@@ -26,6 +28,7 @@ std::string card_url;
 int64_t now_ms() { return esp_timer_get_time() / 1000; }
 
 void open_qr() {
+  screens_look(fdb::look_steady(fdb::card_number(qr.card_time(now_ms()))));  // the fare may be mid-fade
   if (qr_screen_show(card, card_url)) qr.open(now_ms());
 }
 
@@ -51,7 +54,7 @@ int tz_offset(time_t t) {
 }
 
 void update() {
-  static const fdb::Rotation rotation;
+  static const fdb::Rotation rotation(fdb::CARD_MS);
   const NetState net = net_state();
   if (net.feed_rev != feed_rev) {
     feed = net_feed();
@@ -71,6 +74,8 @@ void update() {
   const auto deals = sample ? samples.deals : fdb::visible_deals(feed, now, now ? tz_offset(*now) : 0);
   const int i = rotation.index(qr.card_time(now_ms()), deals.size());
   const bool setup = net.portal && (sample || i < 0);
+  const int64_t card_ms = qr.card_time(now_ms()), turn = fdb::card_number(card_ms);
+  screens_look(setup || i < 0 ? fdb::look_steady(0) : qr.is_open() ? fdb::look_steady(turn) : fdb::look_at(card_ms));
 
   if (qr.is_open()) {
     qr_screen_countdown(qr.seconds_left(now_ms()));
@@ -85,14 +90,16 @@ void update() {
   } else {
     const fdb::Deal& d = deals[i];
     const std::string age = sample ? "SAMPLE FARES, NOT REAL" : fdb::age_note(d.fetched_at, now);
-    const std::string key = std::to_string(i) + d.booking_url;
+    const std::string key = std::to_string(turn) + d.booking_url;
     if (key != shown) {
       card = fdb::card_text(d, age);
       card_url = d.booking_url;
-      deal_screen_show(card);
+      deal_screen_show(card, turn != shown_turn);
       shown = key;
+      shown_turn = turn;
     }
     deal_screen_age(age);
+    deal_screen_timer(rotation.seconds_left(card_ms, deals.size()));
   }
   offline_dot(!setup && !net.fetch_ok);
 

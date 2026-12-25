@@ -28,6 +28,7 @@ def grab(port, out, qr):
         if line:
             print(line.decode(errors="replace").rstrip())
     w, h = map(int, line.split()[1:])
+    s.baudrate = 921600
     raw = bytearray()
     while len(raw) < w * h * 3:
         run = s.read(3)
@@ -35,6 +36,8 @@ def grab(port, out, qr):
             raise SystemExit("the picture was cut short")
         c = run[1] | run[2] << 8
         raw += bytes(((c >> 11) * 255 // 31, (c >> 5 & 63) * 255 // 63, (c & 31) * 255 // 31)) * run[0]
+    s.baudrate = 115200
+    time.sleep(0.6)
     if qr:
         s.write(b"c")
         s.flush()

@@ -141,6 +141,10 @@ bool board_backlight(bool on) {
   return ok;
 }
 
+void board_draw(int x, int y, int w, int h, const uint16_t* px) {
+  if (panel) esp_lcd_panel_draw_bitmap(panel, x, y, x + w, y + h, px);
+}
+
 bool board_awake() { return wake.awake(now_ms()); }
 
 lv_display_t* board_init() {
@@ -177,6 +181,9 @@ void board_send_screen() {
   const uint16_t* px = static_cast<const uint16_t*>(fb);
   constexpr int N = BOARD_W * BOARD_H;
   Serial.printf("SCREEN %d %d\n", BOARD_W, BOARD_H);
+  Serial.flush();
+  Serial.updateBaudRate(921600);  // the picture is big: over a minute at the usual speed
+  delay(300);                     // while the PC switches too
   for (int i = 0; i < N;) {
     const uint16_t c = px[i];
     int n = 1;
@@ -185,4 +192,7 @@ void board_send_screen() {
     Serial.write(run, 3);
     i += n;
   }
+  Serial.flush();
+  delay(300);
+  Serial.updateBaudRate(115200);
 }

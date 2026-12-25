@@ -28,9 +28,11 @@ bool in_quiet_hours(int minutes_local, int start_min, int end_min);
 
 class Rotation {
  public:
-  explicit Rotation(int period_ms = 20000) : period_ms_(period_ms) {}
+  explicit Rotation(int period_ms) : period_ms_(period_ms) {}
   // Index of the card to show, or -1 when there are no cards.
   int index(int64_t elapsed_ms, size_t count) const;
+  // Whole seconds until the next card, or -1 when there is nothing to change to.
+  int seconds_left(int64_t elapsed_ms, size_t count) const;
 
  private:
   int period_ms_;

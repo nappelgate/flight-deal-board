@@ -65,4 +65,9 @@ int Rotation::index(int64_t elapsed_ms, size_t count) const {
   return static_cast<int>((elapsed_ms / period_ms_) % static_cast<int64_t>(count));
 }
 
+int Rotation::seconds_left(int64_t elapsed_ms, size_t count) const {
+  if (count < 2 || period_ms_ <= 0) return -1;
+  return static_cast<int>((period_ms_ - elapsed_ms % period_ms_ + 999) / 1000);
+}
+
 }  // namespace fdb

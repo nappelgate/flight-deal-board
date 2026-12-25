@@ -69,6 +69,13 @@ void test_price_note_is_honest() {
   TEST_ASSERT_EQUAL_STRING("    |LOWEST\nFOUND", note(929, 0, 0, 0).c_str());
 }
 
+void test_small_rows_can_be_flapped() {
+  TEST_ASSERT_EQUAL_STRING("CHECKED <1H AGO", to_flap("CHECKED <1H AGO", 15).c_str());
+  TEST_ASSERT_EQUAL_STRING("2+ STOPS", to_flap("2+ STOPS", W_STOPS).c_str());
+  TEST_ASSERT_EQUAL_STRING("SURPRISE PICK", to_flap("SURPRISE PICK", W_KIND).c_str());
+  TEST_ASSERT_EQUAL_STRING("LAST UPDATED 168H AGO", to_flap("LAST UPDATED 168H AGO", W_AGE).c_str());
+}
+
 void test_surprise_label() {
   Deal d = lisbon();
   d.kind = "surprise";
@@ -108,6 +115,7 @@ int main() {
   RUN_TEST(test_unknown_multibyte_is_one_space);
   RUN_TEST(test_card_lisbon);
   RUN_TEST(test_price_note_is_honest);
+  RUN_TEST(test_small_rows_can_be_flapped);
   RUN_TEST(test_surprise_label);
   RUN_TEST(test_stops_label);
   RUN_TEST(test_price_cap);

@@ -16,5 +16,9 @@ bool board_backlight(bool on);
 // Whether the screen was touched in the last minute, lit or not.
 bool board_awake();
 
+// Puts w x h pixels straight on the panel, past LVGL. For animation: LVGL doesn't know, so the
+// object there must end up looking the same.
+void board_draw(int x, int y, int w, int h, const uint16_t* px);
+
 // Sends the picture on the panel over serial for tools/screenshot.py. Takes some seconds.
 void board_send_screen();

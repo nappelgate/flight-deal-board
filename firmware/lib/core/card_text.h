@@ -6,9 +6,10 @@
 
 namespace fdb {
 
-constexpr const char* FLAP_CHARSET = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$-%.:/";
+constexpr const char* FLAP_CHARSET = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$-%.:/<+";
 
 constexpr size_t W_DEST = 12, W_PRICE = 5, W_PCT = 4, W_DATES = 11, W_VIA = 12;
+constexpr size_t W_KIND = 13, W_NOTE = 7, W_STOPS = 8, W_AGE = 21;  // the small rows
 
 // UTF-8 -> exactly `width` flap characters: accents folded to ASCII, uppercased,
 // anything outside FLAP_CHARSET becomes a space, truncated or right-padded.
