@@ -26,7 +26,7 @@ lv_obj_t* dot = nullptr;
 
 lv_obj_t* screen() {
   lv_obj_t* s = lv_obj_create(nullptr);
-  lv_obj_set_style_bg_color(s, lv_color_hex(0x0C0C0C), 0);
+  lv_obj_set_style_bg_color(s, lv_color_hex(FLAP_BACKDROP), 0);
   lv_obj_remove_flag(s, LV_OBJ_FLAG_SCROLLABLE);
   return s;
 }

@@ -4,12 +4,13 @@
 #include <cstddef>
 #include <string>
 
-// A row of split-flap cells. Each cell steps forward through fdb::FLAP_CHARSET
-// (wrapping) until it reaches its target character, ~50 ms per step with a little
-// per-cell jitter and a brief vertical squash on every step, like the approved mockup.
+// A row of split-flap cells. Each cell flips forward through fdb::FLAP_CHARSET (wrapping) to its
+// target letter; fdb::flap_at() has the timing. The letters are drawn once, up front, and a flip
+// only copies lines from them, which is what keeps it smooth.
 
 constexpr int FLAP_CELL_W = 52;
 constexpr int FLAP_CELL_H = 68;
+constexpr uint32_t FLAP_BACKDROP = 0x0C0C0C;  // the screen colour behind the cells
 
 lv_obj_t* flap_row_create(lv_obj_t* parent, size_t width, lv_color_t text_color);
 
