@@ -22,14 +22,66 @@ constexpr uint8_t MODE_OUTPUT = 0x01;
 constexpr uint8_t OUT_BACKLIGHT_ON = 0x1E;
 constexpr uint8_t OUT_BACKLIGHT_OFF = 0x1A;
 
+constexpr uint8_t OUT_TOUCH_RESET = 0x18;  // touch chip held in reset, backlight off
+
+constexpr int TOUCH_INT = 4;
+constexpr uint8_t GT911 = 0x5D;
+constexpr uint16_t GT911_ID = 0x8140;
+constexpr uint16_t GT911_STATUS = 0x814E;  // bit 7: new data, low bits: number of fingers
+constexpr uint16_t GT911_POINT = 0x8150;   // x low, x high, y low, y high
+
 constexpr int DRAW_LINES = 40;
 
 esp_lcd_panel_handle_t panel = nullptr;
+bool lit = false;
 
 bool i2c_write(uint8_t addr, uint8_t value) {
   Wire.beginTransmission(addr);
   Wire.write(value);
   return Wire.endTransmission() == 0;
+}
+
+bool touch_read(uint16_t reg, uint8_t* out, size_t n) {
+  Wire.beginTransmission(GT911);
+  Wire.write(reg >> 8);
+  Wire.write(reg & 0xFF);
+  if (Wire.endTransmission() != 0 || Wire.requestFrom(GT911, n) != n) return false;
+  for (size_t i = 0; i < n; ++i) out[i] = Wire.read();
+  return true;
+}
+
+// The interrupt pin held low while reset is released selects address 0x5D.
+bool touch_init() {
+  pinMode(TOUCH_INT, OUTPUT);
+  digitalWrite(TOUCH_INT, LOW);
+  i2c_write(CH422G_OUT, OUT_TOUCH_RESET);
+  delay(20);
+  i2c_write(CH422G_OUT, OUT_BACKLIGHT_OFF);
+  delay(60);
+  pinMode(TOUCH_INT, INPUT);
+  delay(50);
+  uint8_t id[3] = {};
+  const bool ok = touch_read(GT911_ID, id, 3);
+  Serial.printf("touch: %s\n", ok ? String(reinterpret_cast<char*>(id), 3).c_str() : "no answer");
+  return ok;
+}
+
+void touch_poll(lv_indev_t*, lv_indev_data_t* data) {
+  static bool down = false;
+  static lv_point_t at = {0, 0};
+  uint8_t status = 0;
+  if (touch_read(GT911_STATUS, &status, 1) && (status & 0x80)) {
+    uint8_t p[4];
+    down = (status & 0x0F) > 0 && touch_read(GT911_POINT, p, 4);
+    if (down) at = {p[0] | (p[1] << 8), p[2] | (p[3] << 8)};
+    Wire.beginTransmission(GT911);  // tell the chip the data was read
+    Wire.write(GT911_STATUS >> 8);
+    Wire.write(GT911_STATUS & 0xFF);
+    Wire.write(0);
+    Wire.endTransmission();
+  }
+  data->point = at;
+  data->state = down && lit ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;  // ignore taps in the dark
 }
 
 bool panel_init() {
@@ -78,13 +130,16 @@ uint32_t tick_ms() { return millis(); }
 }  // namespace
 
 bool board_backlight(bool on) {
-  return i2c_write(CH422G_MODE, MODE_OUTPUT) &&
-         i2c_write(CH422G_OUT, on ? OUT_BACKLIGHT_ON : OUT_BACKLIGHT_OFF);
+  const bool ok = i2c_write(CH422G_MODE, MODE_OUTPUT) &&
+                  i2c_write(CH422G_OUT, on ? OUT_BACKLIGHT_ON : OUT_BACKLIGHT_OFF);
+  if (ok) lit = on;
+  return ok;
 }
 
 lv_display_t* board_init() {
   Wire.begin(I2C_SDA, I2C_SCL, 400000);
   if (!board_backlight(false)) Serial.println("expander: no answer");  // dark until there's a picture
+  const bool touch = touch_init();
   if (!panel_init()) return nullptr;
 
   lv_init();
@@ -99,6 +154,11 @@ lv_display_t* board_init() {
   lv_display_set_color_format(disp, LV_COLOR_FORMAT_RGB565);
   lv_display_set_flush_cb(disp, flush);
   lv_display_set_buffers(disp, buf, nullptr, bytes, LV_DISPLAY_RENDER_MODE_PARTIAL);
+  if (touch) {
+    lv_indev_t* in = lv_indev_create();
+    lv_indev_set_type(in, LV_INDEV_TYPE_POINTER);
+    lv_indev_set_read_cb(in, touch_poll);
+  }
   board_backlight(true);
   return disp;
 }

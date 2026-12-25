@@ -8,8 +8,8 @@
 // (wrapping) until it reaches its target character, ~50 ms per step with a little
 // per-cell jitter and a brief vertical squash on every step, like the approved mockup.
 
-constexpr int FLAP_CELL_W = 36;
-constexpr int FLAP_CELL_H = 56;
+constexpr int FLAP_CELL_W = 52;
+constexpr int FLAP_CELL_H = 68;
 
 lv_obj_t* flap_row_create(lv_obj_t* parent, size_t width, lv_color_t text_color);
 

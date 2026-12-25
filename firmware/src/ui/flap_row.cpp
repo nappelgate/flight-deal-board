@@ -75,7 +75,7 @@ lv_obj_t* flap_row_create(lv_obj_t* parent, size_t width, lv_color_t text_color)
   lv_obj_remove_style_all(cont);
   lv_obj_set_size(cont, LV_SIZE_CONTENT, FLAP_CELL_H);
   lv_obj_set_flex_flow(cont, LV_FLEX_FLOW_ROW);
-  lv_obj_set_style_pad_column(cont, 3, 0);
+  lv_obj_set_style_pad_column(cont, 4, 0);
 
   Row* row = new Row();
   for (size_t i = 0; i < width; ++i) {
@@ -90,7 +90,7 @@ lv_obj_t* flap_row_create(lv_obj_t* parent, size_t width, lv_color_t text_color)
 
     c.label = lv_label_create(c.box);
     lv_obj_set_style_text_color(c.label, text_color, 0);
-    lv_obj_set_style_text_font(c.label, &lv_font_montserrat_32, 0);
+    lv_obj_set_style_text_font(c.label, &lv_font_montserrat_40, 0);
     lv_obj_center(c.label);
 
     lv_obj_t* split = lv_obj_create(c.box);  // the hinge line across the middle

@@ -8,14 +8,16 @@
 namespace {
 
 constexpr uint32_t INK = 0xF2EFE6, DIM = 0x8B8B8B, YELLOW = 0xF5C518, GREEN = 0x3DDC84;
-constexpr int X0 = 64;
-// 228 px is 4 px per module for the 57-module code a real 204-character booking link needs: 44 mm
-constexpr int QR = 228, QR_PAD = 10, QR_BOX = QR + 2 * QR_PAD;
+constexpr int X0 = 72;
+constexpr int QR_SETUP = 228;
+constexpr int QR_BOOK = 400;  // 7 px per module for a real booking link: a 77 mm code
+constexpr int QR_PAD = 16;
 
-struct {
-  lv_obj_t *scr = nullptr, *dest, *price, *pct, *dates, *via, *kind, *suffix, *stops, *age, *qr;
-  std::string url;
-} deal;
+void (*qr_cb)() = nullptr;
+void (*close_cb)() = nullptr;
+
+struct { lv_obj_t *scr = nullptr, *dest, *price, *pct, *dates, *via, *kind, *suffix, *stops, *age; } deal;
+struct { lv_obj_t *scr = nullptr, *dest, *price, *dates, *left, *qr; } book;
 struct { lv_obj_t *scr = nullptr, *home, *clock; } idle;
 lv_obj_t* setup_scr = nullptr;
 lv_obj_t* dot = nullptr;
@@ -42,40 +44,69 @@ lv_obj_t* flaps(lv_obj_t* p, int x, int y, size_t width, uint32_t color) {
   return r;
 }
 
-lv_obj_t* qr_box(lv_obj_t* p, int x, int y) {
+lv_obj_t* qr_box(lv_obj_t* p, int x, int y, int size) {
   lv_obj_t* box = lv_obj_create(p);
   lv_obj_remove_style_all(box);
   lv_obj_set_pos(box, x, y);
-  lv_obj_set_size(box, QR_BOX, QR_BOX);
+  lv_obj_set_size(box, size + 2 * QR_PAD, size + 2 * QR_PAD);
   lv_obj_set_style_bg_color(box, lv_color_white(), 0);
   lv_obj_set_style_bg_opa(box, LV_OPA_COVER, 0);
   lv_obj_set_style_radius(box, 6, 0);
+  lv_obj_remove_flag(box, LV_OBJ_FLAG_CLICKABLE);  // taps go to the screen behind it
   lv_obj_t* q = lv_qrcode_create(box);
-  lv_qrcode_set_size(q, QR);
+  lv_qrcode_set_size(q, size);
   lv_qrcode_set_dark_color(q, lv_color_black());
   lv_qrcode_set_light_color(q, lv_color_white());
   lv_obj_center(q);
   return q;
 }
 
+void on_qr(lv_event_t*) { if (qr_cb) qr_cb(); }
+void on_close(lv_event_t*) { if (close_cb) close_cb(); }
+
 void build_deal() {
   lv_obj_t* s = deal.scr = screen();
   const lv_font_t* small = &lv_font_montserrat_14;
   const lv_font_t* mid = &lv_font_montserrat_20;
-  deal.kind = label(s, X0, 14, mid, YELLOW);
-  const struct { const char* name; int y; } rows[] = {{"TO", 50}, {"FARE", 120}, {"DATES", 190}, {"VIA", 260}};
-  for (const auto& r : rows) label(s, 10, r.y + 20, small, DIM, r.name);
-  deal.dest = flaps(s, X0, 50, fdb::W_DEST, INK);
-  deal.price = flaps(s, X0, 120, fdb::W_PRICE, YELLOW);
-  deal.suffix = label(s, 266, 136, mid, INK);
-  deal.pct = flaps(s, 350, 120, fdb::W_PCT, GREEN);
-  label(s, 516, 126, mid, GREEN, "BELOW\nTYPICAL");
-  deal.dates = flaps(s, X0, 190, fdb::W_DATES, INK);
-  deal.via = flaps(s, X0, 260, fdb::W_VIA, INK);
-  deal.stops = label(s, X0, 328, mid, INK);
-  deal.age = label(s, X0, 442, mid, DIM);
-  label(s, 552, 194, mid, INK, "SCAN TO BOOK");
-  deal.qr = qr_box(s, BOARD_W - 10 - QR_BOX, 222);
+  deal.kind = label(s, X0, 12, mid, YELLOW);
+  const struct { const char* name; int y; } rows[] = {{"TO", 44}, {"FARE", 122}, {"DATES", 200}, {"VIA", 278}};
+  for (const auto& r : rows) label(s, 14, r.y + 26, small, DIM, r.name);
+  deal.dest = flaps(s, X0, 44, fdb::W_DEST, INK);
+  deal.price = flaps(s, X0, 122, fdb::W_PRICE, YELLOW);
+  deal.suffix = label(s, 358, 144, mid, INK);
+  deal.pct = flaps(s, 430, 122, fdb::W_PCT, GREEN);
+  label(s, 662, 132, mid, GREEN, "BELOW\nTYPICAL");
+  deal.dates = flaps(s, X0, 200, fdb::W_DATES, INK);
+  deal.via = flaps(s, X0, 278, fdb::W_VIA, INK);
+  deal.stops = label(s, X0, 360, mid, INK);
+  deal.age = label(s, X0, 434, mid, DIM);
+
+  lv_obj_t* b = lv_button_create(s);
+  lv_obj_set_size(b, 200, 64);
+  lv_obj_align(b, LV_ALIGN_BOTTOM_RIGHT, -20, -18);
+  lv_obj_set_ext_click_area(b, 16);
+  lv_obj_set_style_bg_color(b, lv_color_hex(YELLOW), 0);
+  lv_obj_set_style_shadow_width(b, 0, 0);
+  lv_obj_add_event_cb(b, on_qr, LV_EVENT_CLICKED, nullptr);
+  lv_obj_t* l = lv_label_create(b);
+  lv_label_set_text(l, "SCAN TO BOOK");
+  lv_obj_set_style_text_font(l, mid, 0);
+  lv_obj_set_style_text_color(l, lv_color_hex(0x141414), 0);
+  lv_obj_center(l);
+}
+
+void build_book() {
+  lv_obj_t* s = book.scr = screen();
+  lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(s, on_close, LV_EVENT_CLICKED, nullptr);
+  const lv_font_t* mid = &lv_font_montserrat_20;
+  label(s, 30, 40, mid, DIM, "SCAN TO BOOK");
+  book.dest = label(s, 30, 90, &lv_font_montserrat_32, INK);
+  book.price = label(s, 30, 145, &lv_font_montserrat_32, YELLOW);
+  book.dates = label(s, 30, 205, mid, INK);
+  book.left = label(s, 30, 390, mid, DIM);
+  label(s, 30, 420, mid, DIM, "Tap anywhere to close");
+  book.qr = qr_box(s, BOARD_W - 24 - (QR_BOOK + 2 * QR_PAD), 24, QR_BOOK);
 }
 
 void load(lv_obj_t* s) {
@@ -84,7 +115,12 @@ void load(lv_obj_t* s) {
 
 }  // namespace
 
-void deal_screen_show(const fdb::CardText& c, const std::string& url) {
+void screens_begin(void (*qr)(), void (*close)()) {
+  qr_cb = qr;
+  close_cb = close;
+}
+
+void deal_screen_show(const fdb::CardText& c) {
   if (!deal.scr) build_deal();
   load(deal.scr);
   flap_row_set(deal.dest, c.dest);
@@ -96,12 +132,23 @@ void deal_screen_show(const fdb::CardText& c, const std::string& url) {
   lv_label_set_text(deal.suffix, c.price_suffix.c_str());
   lv_label_set_text(deal.stops, c.stops_label.c_str());
   deal_screen_age(c.age);
-  if (url != deal.url) {
-    // A link too long to encode hides the code: a stale one would open the wrong trip
-    const bool ok = !url.empty() && lv_qrcode_update(deal.qr, url.data(), url.size()) == LV_RESULT_OK;
-    lv_obj_set_flag(lv_obj_get_parent(deal.qr), LV_OBJ_FLAG_HIDDEN, !ok);
-    deal.url = url;
-  }
+}
+
+bool qr_screen_show(const fdb::CardText& c, const std::string& url) {
+  if (!book.scr) build_book();
+  if (url.empty() || lv_qrcode_update(book.qr, url.data(), url.size()) != LV_RESULT_OK) return false;
+  lv_label_set_text(book.dest, c.dest.c_str());
+  lv_label_set_text_fmt(book.price, "%s %s", c.price.c_str(), c.price_suffix.c_str());
+  lv_label_set_text(book.dates, c.dates.c_str());
+  load(book.scr);
+  return true;
+}
+
+void qr_screen_countdown(int seconds) {
+  static int last = -1;
+  if (!book.scr || seconds == last) return;
+  last = seconds;
+  lv_label_set_text_fmt(book.left, "Closes in %d s", seconds);
 }
 
 void deal_screen_age(const std::string& age) {
@@ -139,7 +186,7 @@ void setup_screen_show(const char* ssid) {
                           "This board needs 2.4 GHz Wi-Fi.",
                           ssid);
     const std::string join = std::string("WIFI:T:nopass;S:") + ssid + ";;";
-    lv_qrcode_update(qr_box(s, BOARD_W - 40 - QR_BOX, 130), join.data(), join.size());
+    lv_qrcode_update(qr_box(s, BOARD_W - 40 - (QR_SETUP + 2 * QR_PAD), 130, QR_SETUP), join.data(), join.size());
   }
   load(setup_scr);
 }

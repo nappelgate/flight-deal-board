@@ -6,7 +6,7 @@
 constexpr int BOARD_W = 800;
 constexpr int BOARD_H = 480;
 
-// Starts the panel, LVGL and its display, then turns the backlight on.
+// Starts the panel, touch, LVGL and its display, then turns the backlight on.
 // Returns nullptr if the panel or its buffers could not be set up.
 lv_display_t* board_init();
 
