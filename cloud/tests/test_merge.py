@@ -16,9 +16,9 @@ NOW = datetime(2026, 12, 18, 10, 0, tzinfo=timezone.utc)
 CFG = load_config('home="ORD"\nfavorites=["LIS","KEF"]\ntz="America/Chicago"')
 
 
-def deal(iata, *, kind="favorite", outbound=date(2027, 3, 4), pct=36, fetched=NOW):
+def deal(iata, *, kind="favorite", outbound=date(2027, 3, 4), pct=36, fetched=NOW, price=824):
     return replace(BASE, dest_iata=iata, kind=kind, outbound=outbound,
-                   return_=outbound + timedelta(7), below_typical_pct=pct, fetched_at=fetched)
+                   return_=outbound + timedelta(7), below_typical_pct=pct, fetched_at=fetched, price_total=price)
 
 
 def test_merge_drops_past_outbound():
@@ -44,14 +44,37 @@ def test_merge_fresh_replaces_previous_same_destination():
     assert merge_deals([deal("LIS", pct=10)], [fresh], checked={"LIS"}, today=TODAY) == [fresh]
 
 
-def test_merge_sorts_favorites_first_then_by_pct_and_caps_at_8():
-    fresh = [deal(f"S{i:02d}", kind="surprise", pct=60 + i) for i in range(6)]
+def test_merge_other_dates_only_replace_when_better():
+    old = deal("LIS", pct=0, outbound=date(2027, 5, 11), price=900)
+    worse, better = deal("LIS", pct=0, price=1200), deal("LIS", pct=0, price=800)
+    assert merge_deals([old], [worse], checked={"LIS"}, today=TODAY) == [old]
+    assert merge_deals([old], [better], checked={"LIS"}, today=TODAY) == [better]
+
+
+def test_merge_same_dates_always_take_the_new_price():
+    old, new = deal("LIS", pct=20, price=900), deal("LIS", pct=0, price=1200)
+    assert merge_deals([old], [new], checked={"LIS"}, today=TODAY) == [new]
+
+
+def test_merge_below_typical_beats_a_cheaper_normal_fare():
+    low, normal = deal("LIS", pct=10, price=900), deal("LIS", pct=0, price=800, outbound=date(2027, 5, 11))
+    assert merge_deals([], [low, normal], checked={"LIS"}, today=TODAY) == [low]
+
+
+def test_merge_shows_below_typical_before_normal_fares():
+    fresh = [deal("LIS", pct=0, price=500), deal("KEF", pct=0, price=400), deal("SJU", kind="surprise", pct=6)]
+    out = merge_deals([], fresh, checked=set(), today=TODAY)
+    assert [d.dest_iata for d in out] == ["SJU", "KEF", "LIS"]
+
+
+def test_merge_sorts_favorites_first_then_by_pct_and_caps_at_12():
+    fresh = [deal(f"S{i:02d}", kind="surprise", pct=60 + i) for i in range(10)]
     fresh += [deal("LIS", pct=10), deal("KEF", pct=20), deal("SJU", pct=30)]
     out = merge_deals([], fresh, checked={d.dest_iata for d in fresh}, today=TODAY)
-    assert len(out) == 8
+    assert len(out) == 12
     assert [d.dest_iata for d in out[:3]] == ["SJU", "KEF", "LIS"]
     assert all(d.kind == "surprise" for d in out[3:])
-    assert out[3].below_typical_pct == 65
+    assert out[3].below_typical_pct == 69
 
 
 def test_payload_matches_example_contract_keys():

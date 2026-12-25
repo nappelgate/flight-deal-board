@@ -1,4 +1,4 @@
-"""A below-typical fare, and its JSON form in deals.json (schema 1)."""
+"""A fare to show, and its JSON form in deals.json (schema 1)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -94,7 +94,10 @@ def _arrival_city(raw: dict) -> str | None:
 
 def parse_flights(raw: dict, *, dest_iata: str, kind: Kind, outbound: date, return_: date,
                   fetched_at: datetime, dest_city: str | None = None, adults: int = 2) -> Deal | None:
-    """Turn a SerpApi google_flights response into a Deal, or None unless Google calls it "low".
+    """Turn a SerpApi google_flights response into a Deal, or None if there's nothing to show.
+
+    Favorites are kept at any price, with below_typical_pct = 0 unless they're below typical, and
+    typical_low = typical_high = 0 when Google gives no range. Surprises must be rated "low".
 
     Spike finding: lowest_price and typical_price_range are already totals for the party.
     """
@@ -102,10 +105,12 @@ def parse_flights(raw: dict, *, dest_iata: str, kind: Kind, outbound: date, retu
     rng = ins.get("typical_price_range") or []
     url = (raw.get("search_metadata") or {}).get("google_flights_url")
     flight = _cheapest_flight(raw)
-    if ins.get("price_level") != "low" or len(rng) != 2 or not url or flight is None:
+    if not url or flight is None:
+        return None
+    if kind == "surprise" and (ins.get("price_level") != "low" or len(rng) != 2):
         return None
     price = int(ins.get("lowest_price", flight["price"]))
-    low, high = int(rng[0]), int(rng[1])
+    low, high = (int(rng[0]), int(rng[1])) if len(rng) == 2 else (0, 0)
     below = max(0, low - price)
     airlines = tuple(dict.fromkeys(s["airline"] for s in flight.get("flights", []) if s.get("airline")))
     return Deal(

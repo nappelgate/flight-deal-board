@@ -82,7 +82,10 @@ CardText card_text(const Deal& d, const std::string& age) {
   const int price = d.price_total > 9999 ? 9999 : (d.price_total < 0 ? 0 : d.price_total);
   c.price = pad("$" + std::to_string(price), W_PRICE);
   const int pct = d.below_pct > 99 ? 99 : (d.below_pct < 0 ? 0 : d.below_pct);
-  c.pct = pad("-" + std::to_string(pct) + "%", W_PCT);
+  c.pct = pad(pct ? "-" + std::to_string(pct) + "%" : "", W_PCT);
+  if (pct || (d.typical_low > 0 && d.price_total < d.typical_low)) c.price_note = "BELOW\nTYPICAL";
+  else if (d.typical_high <= 0) c.price_note = "LOWEST\nFOUND";  // Google gave no range to compare with
+  else c.price_note = d.price_total > d.typical_high ? "ABOVE\nTYPICAL" : "TYPICAL\nPRICE";
   c.dates = pad(month_day(d.outbound) + "-" + month_day(d.ret), W_DATES);
   c.via = to_flap(d.airlines.empty() ? "" : d.airlines.front(), W_VIA);
   c.price_suffix = "FOR " + std::to_string(d.adults);

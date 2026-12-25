@@ -60,8 +60,8 @@ def env(monkeypatch):
     monkeypatch.setenv("SERPAPI_KEY", "test-key")
 
 
-def run(tmp_path, fake):
-    return main(["--site-dir", str(tmp_path)], make_api=fake, now=NOW)
+def run(tmp_path, fake, *extra):
+    return main(["--site-dir", str(tmp_path), *extra], make_api=fake, now=NOW)
 
 
 def deals(tmp_path):
@@ -83,7 +83,8 @@ def test_success_writes_low_deal_budget_and_payload(env, tmp_path):
     fake = Fake({TODAY_FAVS[0]: "flights_low.json"})
     assert run(tmp_path, fake) == 0
     doc = json.loads((tmp_path / "deals.json").read_text(encoding="utf-8"))
-    assert [d["dest_iata"] for d in doc["deals"]] == [TODAY_FAVS[0]]
+    assert [d["dest_iata"] for d in doc["deals"]][0] == TODAY_FAVS[0]
+    assert {d["dest_iata"] for d in doc["deals"]} == set(TODAY_FAVS)  # normal fares are kept too
     assert doc["deals"][0]["kind"] == "favorite" and doc["deals"][0]["dest_city"] == "Tokyo"
     assert doc["home"] == "SNA,LAX" and doc["tz"] == "America/Los_Angeles"
     assert doc["firmware"] == {"version": 4, "url": "https://x/fw-4.bin"}
@@ -119,13 +120,31 @@ def test_main_keeps_previous_file_when_first_call_fails(env, tmp_path):
 def test_previous_unchecked_deal_survives_a_good_run(env, tmp_path):
     seed_previous(tmp_path, ["KEF"])
     assert run(tmp_path, Fake()) == 0
-    assert deals(tmp_path) == ["KEF"]
+    assert deals(tmp_path)[0] == "KEF"
 
 
-def test_checked_favorite_no_longer_low_is_dropped(env, tmp_path):
-    seed_previous(tmp_path, [TODAY_FAVS[0], "KEF"])
+def test_checked_surprise_no_longer_low_is_dropped(env, tmp_path):
+    first = Fake()
+    run(tmp_path, first)
+    surprise = first.flight_dests[3]
+    seed_previous(tmp_path, [surprise, "KEF"])
     assert run(tmp_path, Fake()) == 0
-    assert deals(tmp_path) == ["KEF"]
+    assert surprise not in deals(tmp_path) and "KEF" in deals(tmp_path)
+
+
+def test_fill_checks_every_favorite_in_three_months(env, tmp_path):
+    seed_previous(tmp_path, ["KEF"])
+    fake = Fake()
+    assert run(tmp_path, fake, "--fill") == 0
+    assert sorted(fake.flight_dests) == sorted(FAVS * 3) and fake.calls == 18
+    assert set(deals(tmp_path)) == set(FAVS) | {"KEF"}
+    assert json.loads((tmp_path / "state" / "budget.json").read_text())["used"] == 28
+
+
+def test_fill_still_obeys_the_monthly_cap(env, tmp_path):
+    seed_previous(tmp_path, ["KEF"], budget_used=216)
+    fake = Fake()
+    assert run(tmp_path, fake, "--fill") == 0 and fake.calls == 4
 
 
 def test_monthly_cap_reached_makes_no_calls(env, tmp_path):
@@ -145,7 +164,7 @@ def test_new_month_resets_budget(env, tmp_path):
 def test_explore_failure_keeps_favorite_results(env, tmp_path):
     fake = Fake({TODAY_FAVS[2]: "flights_low.json"}, explore=SerpApiError("timeout"))
     assert run(tmp_path, fake) == 1
-    assert deals(tmp_path) == [TODAY_FAVS[2]]
+    assert deals(tmp_path)[0] == TODAY_FAVS[2] and len(deals(tmp_path)) == 3
 
 
 def test_bad_config_returns_2_without_calls(monkeypatch, tmp_path):

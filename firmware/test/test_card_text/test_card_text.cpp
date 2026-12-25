@@ -50,6 +50,25 @@ void test_card_lisbon() {
   TEST_ASSERT_EQUAL_STRING("CHECKED 6H AGO", c.age.c_str());
 }
 
+static std::string note(int price, int pct, int low, int high) {
+  Deal d = lisbon();
+  d.price_total = price;
+  d.below_pct = pct;
+  d.typical_low = low;
+  d.typical_high = high;
+  const CardText c = card_text(d, "");
+  return c.pct + "|" + c.price_note;
+}
+
+void test_price_note_is_honest() {
+  TEST_ASSERT_EQUAL_STRING("-6% |BELOW\nTYPICAL", note(929, 6, 990, 1300).c_str());
+  TEST_ASSERT_EQUAL_STRING("    |TYPICAL\nPRICE", note(990, 0, 990, 1300).c_str());
+  TEST_ASSERT_EQUAL_STRING("    |TYPICAL\nPRICE", note(1300, 0, 990, 1300).c_str());
+  TEST_ASSERT_EQUAL_STRING("    |ABOVE\nTYPICAL", note(1301, 0, 990, 1300).c_str());
+  TEST_ASSERT_EQUAL_STRING("    |BELOW\nTYPICAL", note(989, 0, 990, 1300).c_str());  // under half a percent
+  TEST_ASSERT_EQUAL_STRING("    |LOWEST\nFOUND", note(929, 0, 0, 0).c_str());
+}
+
 void test_surprise_label() {
   Deal d = lisbon();
   d.kind = "surprise";
@@ -88,6 +107,7 @@ int main() {
   RUN_TEST(test_sharp_s_and_others);
   RUN_TEST(test_unknown_multibyte_is_one_space);
   RUN_TEST(test_card_lisbon);
+  RUN_TEST(test_price_note_is_honest);
   RUN_TEST(test_surprise_label);
   RUN_TEST(test_stops_label);
   RUN_TEST(test_price_cap);

@@ -18,7 +18,7 @@ constexpr int BOX_BOOK = 456;
 void (*qr_cb)() = nullptr;
 void (*close_cb)() = nullptr;
 
-struct { lv_obj_t *scr = nullptr, *dest, *price, *pct, *dates, *via, *kind, *suffix, *stops, *age; } deal;
+struct { lv_obj_t *scr = nullptr, *dest, *price, *pct, *note, *dates, *via, *kind, *suffix, *stops, *age; } deal;
 struct { lv_obj_t *scr = nullptr, *dest, *price, *dates, *left, *qr; } book;
 struct { lv_obj_t *scr = nullptr, *home, *clock; } idle;
 lv_obj_t* setup_scr = nullptr;
@@ -88,7 +88,7 @@ void build_deal() {
   deal.price = flaps(s, X0, 122, fdb::W_PRICE, YELLOW);
   deal.suffix = label(s, 358, 144, mid, INK);
   deal.pct = flaps(s, 430, 122, fdb::W_PCT, GREEN);
-  label(s, 662, 132, mid, GREEN, "BELOW\nTYPICAL");
+  deal.note = label(s, 662, 132, mid, GREEN);
   deal.dates = flaps(s, X0, 200, fdb::W_DATES, INK);
   deal.via = flaps(s, X0, 278, fdb::W_VIA, INK);
   deal.stops = label(s, X0, 360, mid, INK);
@@ -140,6 +140,11 @@ void deal_screen_show(const fdb::CardText& c) {
   flap_row_set(deal.dest, c.dest);
   flap_row_set(deal.price, c.price);
   flap_row_set(deal.pct, c.pct);
+  const bool below = c.pct[0] != ' ';  // otherwise the note takes the percentage's place
+  lv_obj_set_flag(deal.pct, LV_OBJ_FLAG_HIDDEN, !below);
+  lv_label_set_text(deal.note, c.price_note.c_str());
+  lv_obj_set_x(deal.note, below ? 662 : 430);
+  lv_obj_set_style_text_color(deal.note, lv_color_hex(c.price_note[0] == 'B' ? GREEN : DIM), 0);
   flap_row_set(deal.dates, c.dates);
   flap_row_set(deal.via, c.via);
   lv_label_set_text(deal.kind, c.kind_label.c_str());

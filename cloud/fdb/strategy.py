@@ -21,6 +21,7 @@ REGIONS: list[str | None] = [
 ]
 EXPLORE_MONTHS_AHEAD = 5   # SerpApi: month must be within the next 6 months (incl. this one)
 MAX_DAYS_AHEAD = 330       # airlines sell about 11 months out; seen live: 340 days -> no results
+FILL_MONTHS = (2, 5, 8)     # months ahead that a fill run checks
 SURPRISE_POOL = 6          # choose surprises among this many cheapest Explore results
 
 
@@ -39,9 +40,9 @@ def _add_months(d: date, n: int) -> date:
 
 
 def favorite_dates(index: int, today: date, window_months: int, trip_days: int,
-                   days_per_cycle: int) -> tuple[date, date]:
+                   days_per_cycle: int, offset: int | None = None) -> tuple[date, date]:
     """Month rotation: each favorite visits every month of the window over successive checks."""
-    offset = 1 + (today.toordinal() // max(1, days_per_cycle) + 5 * index) % window_months
+    offset = offset or 1 + (today.toordinal() // max(1, days_per_cycle) + 5 * index) % window_months
     while True:
         tenth = _add_months(today, offset).replace(day=10)
         outbound = tenth + timedelta(days=(1 - tenth.weekday()) % 7)  # first Tuesday on/after the 10th
@@ -66,6 +67,17 @@ def todays_favorites(all_favorites: list[str], today: date, *, window_months: in
     return favorite_candidates(favorites_for_today(all_favorites, today, per_day), all_favorites,
                                today, window_months=window_months, trip_days=trip_days,
                                per_day=per_day)
+
+
+def fill_candidates(all_favorites: list[str], today: date, *, window_months: int,
+                    trip_days: int) -> list[Candidate]:
+    """Every favorite in up to three months spread over the window, one month at a time so a run
+    that stops early still covers every place."""
+    out = []
+    for offset in [m for m in FILL_MONTHS if m <= window_months] or [1]:
+        o, r = favorite_dates(0, today, window_months, trip_days, 1, offset=offset)
+        out += [Candidate(iata, None, "favorite", o, r) for iata in all_favorites]
+    return out
 
 
 def explore_params(today: date) -> tuple[int, str | None]:

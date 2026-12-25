@@ -14,26 +14,37 @@ from .config import Config, load_config
 from .deals import Deal, deal_from_json, deal_to_json, parse_flights
 from .planner import FAVORITES_PER_DAY
 from .serpapi import SerpApi, SerpApiError
-from .strategy import Candidate, explore_params, pick_surprises, todays_favorites
+from .strategy import Candidate, explore_params, fill_candidates, pick_surprises, todays_favorites
 
-MAX_DEALS = 8
+MAX_DEALS = 12  # up to 9 favorites, plus surprises
 MAX_UNCHECKED_AGE = timedelta(days=7)
 
 
+def _rank(d: Deal) -> tuple[int, int]:
+    """Smaller is better: furthest below typical, then cheapest."""
+    return -d.below_typical_pct, d.price_total
+
+
 def merge_deals(previous: list[Deal], fresh: list[Deal], checked: set[str], today: date) -> list[Deal]:
-    """Fresh deals win; a destination checked today and no longer low is dropped;
-    unchecked previous deals survive unless departed or more than 7 days old."""
+    """One fare per destination: the best of what's known, where a new price replaces the old one
+    for the same dates. A destination checked today with nothing to show is dropped. Previous
+    fares last until they depart or are more than 7 days old."""
     by_dest: dict[str, Deal] = {}
+    fresh_dests = {d.dest_iata for d in fresh}
+    rechecked = {(d.dest_iata, d.outbound, d.return_) for d in fresh}
     for d in previous:
-        if d.dest_iata in checked:
+        if d.dest_iata in checked and d.dest_iata not in fresh_dests:
+            continue
+        if (d.dest_iata, d.outbound, d.return_) in rechecked:
             continue
         if d.outbound < today or today - d.fetched_at.date() > MAX_UNCHECKED_AGE:
             continue
         by_dest[d.dest_iata] = d
     for d in fresh:
-        if d.outbound >= today:
+        old = by_dest.get(d.dest_iata)
+        if d.outbound >= today and (old is None or _rank(d) <= _rank(old)):
             by_dest[d.dest_iata] = d
-    ordered = sorted(by_dest.values(), key=lambda d: (d.kind != "favorite", -d.below_typical_pct))
+    ordered = sorted(by_dest.values(), key=lambda d: (d.below_typical_pct == 0, d.kind != "favorite", *_rank(d)))
     return ordered[:MAX_DEALS]
 
 
@@ -64,8 +75,9 @@ def _write_json(path: Path, obj: dict) -> None:
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def collect(cfg: Config, api, budget: Budget, today: date, now: datetime) -> tuple[list[Deal], set[str], str | None]:
-    """Run today's searches. Returns (fresh low deals, destinations checked, error or None).
+def collect(cfg: Config, api, budget: Budget, today: date, now: datetime, fill: bool = False) -> tuple[list[Deal], set[str], str | None]:
+    """Run today's searches. Returns (fresh fares, destinations checked, error or None).
+    `fill` checks every favorite in several months instead, limited only by the monthly cap.
 
     Stops at the first SerpApiError so partial results are kept, and stops quietly at the
     daily limit or the monthly cap.
@@ -85,6 +97,11 @@ def collect(cfg: Config, api, budget: Budget, today: date, now: datetime) -> tup
             fresh.append(d)
 
     try:
+        if fill:
+            for c in fill_candidates(cfg.favorites, today, window_months=cfg.window_months,
+                                     trip_days=cfg.trip_days):
+                check(c)
+            return fresh, checked, None
         for c in todays_favorites(cfg.favorites, today, window_months=cfg.window_months,
                                   trip_days=cfg.trip_days, per_day=FAVORITES_PER_DAY):
             if not room():
@@ -108,6 +125,7 @@ def collect(cfg: Config, api, budget: Budget, today: date, now: datetime) -> tup
 def main(argv: list[str] | None = None, *, make_api=SerpApi, now: datetime | None = None) -> int:
     ap = argparse.ArgumentParser(prog="fdb.run")
     ap.add_argument("--site-dir", required=True, help="published folder holding deals.json and state/")
+    ap.add_argument("--fill", action="store_true", help="check every favorite now, in several months")
     args = ap.parse_args(argv)
     site = Path(args.site_dir)
 
@@ -129,7 +147,7 @@ def main(argv: list[str] | None = None, *, make_api=SerpApi, now: datetime | Non
     previous = [deal_from_json(o) for o in (prev_doc or {}).get("deals", [])]
 
     api = make_api(key, budget)
-    fresh, checked, error = collect(cfg, api, budget, today, now)
+    fresh, checked, error = collect(cfg, api, budget, today, now, fill=args.fill)
 
     if api.calls:
         _write_json(site / "state" / "budget.json", budget.to_json())
@@ -141,7 +159,7 @@ def main(argv: list[str] | None = None, *, make_api=SerpApi, now: datetime | Non
     payload = build_payload(cfg, merged, budget, _read_json(site / "firmware.json"), now)
     _write_json(site / "deals.json", payload)
     print(f"searches today: {api.calls}, month: {budget.used}; checked {len(checked)} places; "
-          f"{len(fresh)} new low fares; publishing {len(merged)} deals")
+          f"{len(fresh)} new fares; publishing {len(merged)}")
     if error:
         print(f"run stopped early: {error}", file=sys.stderr)
         return 1

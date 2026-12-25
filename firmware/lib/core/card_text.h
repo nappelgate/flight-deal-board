@@ -17,6 +17,7 @@ std::string to_flap(const std::string& utf8, size_t width);
 struct CardText {
   std::string dest, price, pct, dates, via;  // flap rows (fixed widths above)
   std::string price_suffix;                  // small text, e.g. "FOR 2"
+  std::string price_note;                    // beside the fare, two lines; pct is blank unless below typical
   std::string stops_label;                   // small text: NONSTOP / 1 STOP / 2+ STOPS
   std::string kind_label;                    // FAVORITE / SURPRISE PICK
   std::string age;                           // from age_note()

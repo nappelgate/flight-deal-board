@@ -46,12 +46,26 @@ def test_parse_explicit_city_wins():
     assert parse(load("flights_low.json"), dest_city="Tokyo Haneda").dest_city == "Tokyo Haneda"
 
 
-def test_parse_typical_fare_returns_none():
-    assert parse(load("flights_typical.json")) is None
+def test_parse_typical_favorite_is_kept_as_not_below():
+    d = parse(load("flights_typical.json"))
+    assert d.price_total > 0 and d.typical_low > 0
+    assert d.below_typical_pct == d.below_typical_abs == 0
 
 
-def test_parse_missing_insights_returns_none():
-    assert parse(load("flights_no_insights.json")) is None
+def test_parse_typical_surprise_returns_none():
+    assert parse(load("flights_typical.json"), kind="surprise") is None
+
+
+def test_parse_favorite_without_insights_uses_cheapest_flight():
+    raw = copy.deepcopy(load("flights_low.json"))
+    raw.pop("price_insights")
+    d = parse(raw)
+    assert d.price_total == min(f["price"] for f in raw["best_flights"] + raw["other_flights"] if "price" in f)
+    assert (d.typical_low, d.typical_high, d.below_typical_pct) == (0, 0, 0)
+
+
+def test_parse_missing_insights_surprise_returns_none():
+    assert parse(load("flights_no_insights.json"), kind="surprise") is None
 
 
 def test_parse_low_without_flight_lists_returns_none():

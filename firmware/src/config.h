@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 
-constexpr int FW_VERSION = 3;
+constexpr int FW_VERSION = 4;
 constexpr const char* FEED_URL = "https://nappelgate.github.io/flight-deal-board/fdb-874del/deals.json";
 // Updates are only accepted from this folder
 constexpr const char* FW_URL_PREFIX = "https://nappelgate.github.io/flight-deal-board/fdb-874del/";
