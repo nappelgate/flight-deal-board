@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from fdb.budget import DAILY_LIMIT
+from fdb.deals import DISPLAY_NAMES
 from fdb.planner import FAVORITES_PER_DAY, favorites_for_today
 from fdb.run import main
 from fdb.serpapi import SerpApiError
@@ -85,7 +86,7 @@ def test_success_writes_low_deal_budget_and_payload(env, tmp_path):
     doc = json.loads((tmp_path / "deals.json").read_text(encoding="utf-8"))
     assert [d["dest_iata"] for d in doc["deals"]][0] == TODAY_FAVS[0]
     assert {d["dest_iata"] for d in doc["deals"]} == set(TODAY_FAVS)  # normal fares are kept too
-    assert doc["deals"][0]["kind"] == "favorite" and doc["deals"][0]["dest_city"] == "Tokyo"
+    assert doc["deals"][0]["kind"] == "favorite" and doc["deals"][0]["dest_city"] == DISPLAY_NAMES.get(TODAY_FAVS[0], "Tokyo")
     assert doc["home"] == "SNA,LAX" and doc["tz"] == "America/Los_Angeles"
     assert doc["firmware"] == {"version": 4, "url": "https://x/fw-4.bin"}
     assert doc["budget_used_this_month"] == fake.calls

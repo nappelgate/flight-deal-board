@@ -22,3 +22,11 @@ def test_deal_fields_are_typed():
     assert d.outbound.isoformat() == "2027-03-04"
     assert d.fetched_at.tzinfo is not None
     assert d.airlines == ("TAP Air Portugal",)
+
+
+def test_confusing_city_names_are_replaced_even_on_saved_fares():
+    def name(iata, city):
+        return deal_to_json(deal_from_json({**EXAMPLE_DEAL, "dest_iata": iata, "dest_city": city}))["dest_city"]
+    assert name("SJO", "San José") == "Costa Rica"
+    assert name("OGG", "Kahului") == "Maui"
+    assert name("SJC", "San Jose") == "San Jose"  # the one in California keeps its name

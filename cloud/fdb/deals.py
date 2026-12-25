@@ -7,6 +7,9 @@ from typing import Literal
 
 Kind = Literal["favorite", "surprise"]
 
+# Shown instead of Google's city name where that would be confusing
+DISPLAY_NAMES = {"SJO": "Costa Rica", "OGG": "Maui"}
+
 
 @dataclass(frozen=True)
 class Deal:
@@ -40,7 +43,7 @@ def deal_to_json(d: Deal) -> dict:
     return {
         "kind": d.kind,
         "dest_iata": d.dest_iata,
-        "dest_city": d.dest_city,
+        "dest_city": DISPLAY_NAMES.get(d.dest_iata, d.dest_city),
         "price_total": d.price_total,
         "currency": d.currency,
         "adults": d.adults,
