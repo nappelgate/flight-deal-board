@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-25T07:16:59Z",
+  "generated_at": "2026-12-25T16:34:40Z",
   "home": "SNA,LAX",
   "tz": "America/Los_Angeles",
   "quiet_start": "23:00",
   "quiet_end": "07:00",
-  "budget_used_this_month": 27,
+  "budget_used_this_month": 33,
   "firmware": {
     "version": 7,
     "url": "https://nappelgate.github.io/flight-deal-board/fdb-874del/firmware-7.bin"
@@ -94,7 +94,7 @@
     {
       "kind": "favorite",
       "dest_iata": "OGG",
-      "dest_city": "Kahului",
+      "dest_city": "Maui",
       "price_total": 713,
       "currency": "USD",
       "adults": 2,
@@ -114,22 +114,22 @@
     {
       "kind": "favorite",
       "dest_iata": "SJO",
-      "dest_city": "San José",
+      "dest_city": "Costa Rica",
       "price_total": 1181,
       "currency": "USD",
       "adults": 2,
-      "typical_low": 830,
-      "typical_high": 1100,
+      "typical_low": 940,
+      "typical_high": 1350,
       "below_typical_abs": 0,
       "below_typical_pct": 0,
-      "outbound": "2027-05-11",
-      "return": "2027-05-18",
+      "outbound": "2027-10-12",
+      "return": "2027-10-19",
       "airlines": [
         "United"
       ],
       "stops": 1,
-      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA1LTExagcIARIDU05BagcIARIDTEFYcgcIARIDU0pPGicSCjIwMjctMDUtMThqBwgBEgNTSk9yBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
-      "fetched_at": "2026-12-25T07:16:59Z"
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTEwLTEyagcIARIDU05BagcIARIDTEFYcgcIARIDU0pPGicSCjIwMjctMTAtMTlqBwgBEgNTSk9yBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-25T16:34:40Z"
     },
     {
       "kind": "favorite",
@@ -149,7 +149,7 @@
       ],
       "stops": 0,
       "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTAyLTE2agcIARIDU05BagcIARIDTEFYcgcIARIDSE5EGicSCjIwMjctMDItMjNqBwgBEgNITkRyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
-      "fetched_at": "2026-12-25T07:16:59Z"
+      "fetched_at": "2026-12-25T16:34:40Z"
     },
     {
       "kind": "favorite",
