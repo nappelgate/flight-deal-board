@@ -162,3 +162,20 @@ lv_display_t* board_init() {
   board_backlight(true);
   return disp;
 }
+
+// "SCREEN <w> <h>\n", then runs of (count, colour low byte, colour high byte).
+void board_send_screen() {
+  void* fb = nullptr;
+  if (!panel || esp_lcd_rgb_panel_get_frame_buffer(panel, 1, &fb) != ESP_OK) return;
+  const uint16_t* px = static_cast<const uint16_t*>(fb);
+  constexpr int N = BOARD_W * BOARD_H;
+  Serial.printf("SCREEN %d %d\n", BOARD_W, BOARD_H);
+  for (int i = 0; i < N;) {
+    const uint16_t c = px[i];
+    int n = 1;
+    while (n < 255 && i + n < N && px[i + n] == c) ++n;
+    const uint8_t run[3] = {static_cast<uint8_t>(n), static_cast<uint8_t>(c), static_cast<uint8_t>(c >> 8)};
+    Serial.write(run, 3);
+    i += n;
+  }
+}

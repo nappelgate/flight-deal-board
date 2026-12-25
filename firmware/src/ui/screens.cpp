@@ -1,5 +1,7 @@
 #include "screens.h"
 
+#include <Arduino.h>
+
 #include <lvgl.h>
 
 #include "../board/board.h"
@@ -64,6 +66,11 @@ bool qr_set(lv_obj_t* q, const std::string& data, int max_box) {
   if (data.empty() || !fit.code) return false;
   lv_obj_set_size(lv_obj_get_parent(q), fit.box, fit.box);
   lv_qrcode_set_size(q, fit.code);
+  const lv_draw_buf_t* buf = lv_canvas_get_draw_buf(q);  // set_size only logs when memory runs out
+  if (!buf || static_cast<int>(buf->header.w) != fit.code) {
+    Serial.printf("qr: no memory for %d px\n", fit.code);
+    return false;
+  }
   return lv_qrcode_update(q, data.data(), data.size()) == LV_RESULT_OK;
 }
 

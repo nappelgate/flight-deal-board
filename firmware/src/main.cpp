@@ -128,6 +128,11 @@ void loop() {
     next_log = now + 60000;
     Serial.printf("up %lu min, heap %u, lowest %u\n", now / 60000, ESP.getFreeHeap(), ESP.getMinFreeHeap());
   }
+  switch (Serial.available() ? Serial.read() : 0) {  // for tools/screenshot.py
+    case 's': board_send_screen(); break;
+    case 'q': open_qr(); break;
+    case 'c': close_qr(); break;
+  }
   lv_timer_handler();
   delay(5);
 }
