@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-25T16:34:40Z",
+  "generated_at": "2026-12-26T15:41:39Z",
   "home": "SNA,LAX",
   "tz": "America/Los_Angeles",
   "quiet_start": "23:00",
   "quiet_end": "07:00",
-  "budget_used_this_month": 33,
+  "budget_used_this_month": 37,
   "firmware": {
     "version": 7,
     "url": "https://nappelgate.github.io/flight-deal-board/fdb-874del/firmware-7.bin"
@@ -69,7 +69,7 @@
       ],
       "stops": 1,
       "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA1LTExagcIARIDU05BagcIARIDTEFYcgcIARIDU0lOGicSCjIwMjctMDUtMThqBwgBEgNTSU5yBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
-      "fetched_at": "2026-12-25T07:16:59Z"
+      "fetched_at": "2026-12-26T15:41:39Z"
     },
     {
       "kind": "surprise",
