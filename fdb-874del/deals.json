@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-26T15:41:39Z",
+  "generated_at": "2026-12-27T16:09:34Z",
   "home": "SNA,LAX",
   "tz": "America/Los_Angeles",
   "quiet_start": "23:00",
   "quiet_end": "07:00",
-  "budget_used_this_month": 37,
+  "budget_used_this_month": 43,
   "firmware": {
     "version": 7,
     "url": "https://nappelgate.github.io/flight-deal-board/fdb-874del/firmware-7.bin"
@@ -70,6 +70,46 @@
       "stops": 1,
       "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA1LTExagcIARIDU05BagcIARIDTEFYcgcIARIDU0lOGicSCjIwMjctMDUtMThqBwgBEgNTSU5yBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
       "fetched_at": "2026-12-26T15:41:39Z"
+    },
+    {
+      "kind": "surprise",
+      "dest_iata": "SFO",
+      "dest_city": "San Francisco",
+      "price_total": 102,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 165,
+      "typical_high": 395,
+      "below_typical_abs": 63,
+      "below_typical_pct": 38,
+      "outbound": "2027-03-01",
+      "return": "2027-03-10",
+      "airlines": [
+        "Frontier"
+      ],
+      "stops": 0,
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTAzLTAxagcIARIDU05BagcIARIDTEFYcgcIARIDU0ZPGicSCjIwMjctMDMtMTBqBwgBEgNTRk9yBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-27T16:09:34Z"
+    },
+    {
+      "kind": "surprise",
+      "dest_iata": "DEN",
+      "dest_city": "Denver",
+      "price_total": 166,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 200,
+      "typical_high": 450,
+      "below_typical_abs": 34,
+      "below_typical_pct": 17,
+      "outbound": "2027-03-01",
+      "return": "2027-03-08",
+      "airlines": [
+        "Frontier"
+      ],
+      "stops": 0,
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTAzLTAxagcIARIDU05BagcIARIDTEFYcgcIARIDREVOGicSCjIwMjctMDMtMDhqBwgBEgNERU5yBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-27T16:09:34Z"
     },
     {
       "kind": "surprise",
