@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-27T16:09:34Z",
+  "generated_at": "2026-12-28T20:00:05Z",
   "home": "SNA,LAX",
   "tz": "America/Los_Angeles",
   "quiet_start": "23:00",
   "quiet_end": "07:00",
-  "budget_used_this_month": 43,
+  "budget_used_this_month": 49,
   "firmware": {
     "version": 7,
     "url": "https://nappelgate.github.io/flight-deal-board/fdb-874del/firmware-7.bin"
@@ -110,6 +110,27 @@
       "stops": 0,
       "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTAzLTAxagcIARIDU05BagcIARIDTEFYcgcIARIDREVOGicSCjIwMjctMDMtMDhqBwgBEgNERU5yBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
       "fetched_at": "2026-12-27T16:09:34Z"
+    },
+    {
+      "kind": "surprise",
+      "dest_iata": "KEF",
+      "dest_city": "Reykjavík",
+      "price_total": 1284,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 1450,
+      "typical_high": 2200,
+      "below_typical_abs": 166,
+      "below_typical_pct": 11,
+      "outbound": "2027-04-08",
+      "return": "2027-04-14",
+      "airlines": [
+        "Southwest",
+        "Icelandair"
+      ],
+      "stops": 1,
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA0LTA4agcIARIDU05BagcIARIDTEFYcgcIARIDS0VGGicSCjIwMjctMDQtMTRqBwgBEgNLRUZyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-28T20:00:05Z"
     },
     {
       "kind": "surprise",
