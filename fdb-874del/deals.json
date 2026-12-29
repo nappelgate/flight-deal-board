@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-28T20:00:05Z",
+  "generated_at": "2026-12-29T17:15:32Z",
   "home": "SNA,LAX",
   "tz": "America/Los_Angeles",
   "quiet_start": "23:00",
   "quiet_end": "07:00",
-  "budget_used_this_month": 49,
+  "budget_used_this_month": 53,
   "firmware": {
     "version": 7,
     "url": "https://nappelgate.github.io/flight-deal-board/fdb-874del/firmware-7.bin"
@@ -93,6 +93,26 @@
     },
     {
       "kind": "surprise",
+      "dest_iata": "HKG",
+      "dest_city": "Hong Kong",
+      "price_total": 1412,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 1900,
+      "typical_high": 2750,
+      "below_typical_abs": 488,
+      "below_typical_pct": 26,
+      "outbound": "2027-05-13",
+      "return": "2027-05-19",
+      "airlines": [
+        "ANA"
+      ],
+      "stops": 1,
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA1LTEzagcIARIDU05BagcIARIDTEFYcgcIARIDSEtHGicSCjIwMjctMDUtMTlqBwgBEgNIS0dyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-29T17:15:32Z"
+    },
+    {
+      "kind": "surprise",
       "dest_iata": "DEN",
       "dest_city": "Denver",
       "price_total": 166,
@@ -153,6 +173,26 @@
       "fetched_at": "2026-12-25T00:36:23Z"
     },
     {
+      "kind": "surprise",
+      "dest_iata": "NRT",
+      "dest_city": "Tokyo",
+      "price_total": 1653,
+      "currency": "USD",
+      "adults": 2,
+      "typical_low": 1750,
+      "typical_high": 2800,
+      "below_typical_abs": 97,
+      "below_typical_pct": 6,
+      "outbound": "2027-05-10",
+      "return": "2027-05-16",
+      "airlines": [
+        "Philippine Airlines"
+      ],
+      "stops": 1,
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTA1LTEwagcIARIDU05BagcIARIDTEFYcgcIARIDTlJUGicSCjIwMjctMDUtMTZqBwgBEgNOUlRyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-29T17:15:32Z"
+    },
+    {
       "kind": "favorite",
       "dest_iata": "OGG",
       "dest_city": "Maui",
@@ -211,27 +251,6 @@
       "stops": 0,
       "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTAyLTE2agcIARIDU05BagcIARIDTEFYcgcIARIDSE5EGicSCjIwMjctMDItMjNqBwgBEgNITkRyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
       "fetched_at": "2026-12-25T16:34:40Z"
-    },
-    {
-      "kind": "favorite",
-      "dest_iata": "OKA",
-      "dest_city": "Okinawa",
-      "price_total": 1925,
-      "currency": "USD",
-      "adults": 2,
-      "typical_low": 1250,
-      "typical_high": 1950,
-      "below_typical_abs": 0,
-      "below_typical_pct": 0,
-      "outbound": "2027-02-16",
-      "return": "2027-02-23",
-      "airlines": [
-        "Cathay Pacific",
-        "Hong Kong Express"
-      ],
-      "stops": 1,
-      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTAyLTE2agcIARIDU05BagcIARIDTEFYcgcIARIDT0tBGicSCjIwMjctMDItMjNqBwgBEgNPS0FyBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
-      "fetched_at": "2026-12-25T07:16:59Z"
     }
   ]
 }
