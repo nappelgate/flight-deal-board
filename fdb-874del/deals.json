@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-29T17:15:32Z",
+  "generated_at": "2026-12-30T19:10:14Z",
   "home": "SNA,LAX",
   "tz": "America/Los_Angeles",
   "quiet_start": "23:00",
   "quiet_end": "07:00",
-  "budget_used_this_month": 53,
+  "budget_used_this_month": 59,
   "firmware": {
     "version": 7,
     "url": "https://nappelgate.github.io/flight-deal-board/fdb-874del/firmware-7.bin"
