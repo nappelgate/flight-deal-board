@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-30T19:10:14Z",
+  "generated_at": "2026-12-31T17:10:46Z",
   "home": "SNA,LAX",
   "tz": "America/Los_Angeles",
   "quiet_start": "23:00",
   "quiet_end": "07:00",
-  "budget_used_this_month": 59,
+  "budget_used_this_month": 65,
   "firmware": {
     "version": 7,
     "url": "https://nappelgate.github.io/flight-deal-board/fdb-874del/firmware-7.bin"
@@ -219,18 +219,18 @@
       "price_total": 1181,
       "currency": "USD",
       "adults": 2,
-      "typical_low": 940,
-      "typical_high": 1350,
+      "typical_low": 580,
+      "typical_high": 1200,
       "below_typical_abs": 0,
       "below_typical_pct": 0,
-      "outbound": "2027-10-12",
-      "return": "2027-10-19",
+      "outbound": "2027-02-16",
+      "return": "2027-02-23",
       "airlines": [
-        "United"
+        "American"
       ],
       "stops": 1,
-      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTEwLTEyagcIARIDU05BagcIARIDTEFYcgcIARIDU0pPGicSCjIwMjctMTAtMTlqBwgBEgNTSk9yBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
-      "fetched_at": "2026-12-25T16:34:40Z"
+      "booking_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhonEgoyMDI3LTAyLTE2agcIARIDU05BagcIARIDTEFYcgcIARIDU0pPGicSCjIwMjctMDItMjNqBwgBEgNTSk9yBwgBEgNTTkFyBwgBEgNMQVhAAUABSAFwAZgBAQ&tfu=EgIIAQ",
+      "fetched_at": "2026-12-31T17:10:46Z"
     },
     {
       "kind": "favorite",
